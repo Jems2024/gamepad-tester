@@ -428,6 +428,21 @@
 
   function drawCircularityCanvas(canvas, stickState) {
     if (!canvas || typeof canvas.getContext !== 'function') return;
+
+    // Performance optimization: skip redundant canvas repaints if stick position & sample count haven't changed
+    if (
+      stickState._drawnAtSampleCount === stickState.sampledSectorCount &&
+      stickState._drawnX === stickState.currentX &&
+      stickState._drawnY === stickState.currentY &&
+      !stickState._forceRedraw
+    ) {
+      return;
+    }
+    stickState._drawnAtSampleCount = stickState.sampledSectorCount;
+    stickState._drawnX = stickState.currentX;
+    stickState._drawnY = stickState.currentY;
+    stickState._forceRedraw = false;
+
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -524,16 +539,24 @@
     ctx.fill();
   }
 
+  const _domCache = {};
+  function getCachedEl(id) {
+    if (!_domCache[id]) {
+      _domCache[id] = document.getElementById(id);
+    }
+    return _domCache[id];
+  }
+
   function renderUI() {
     if (typeof document === 'undefined') return;
 
     const renderStick = (prefix, st, jit) => {
-      const canvas = document.getElementById(`adv-circ-canvas-${prefix}`);
+      const canvas = getCachedEl(`adv-circ-canvas-${prefix}`);
       if (canvas) drawCircularityCanvas(canvas, st);
 
       const setTxt = (id, val) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = val;
+        const el = getCachedEl(id);
+        if (el && el.textContent !== val) el.textContent = val;
       };
 
       const errDisplay = st.avgErrorPct !== null
@@ -554,10 +577,11 @@
         ? `Avg Error: ${st.avgErrorPct.toFixed(2)}% (${st.classification})`
         : st.status;
 
-      const badgeEl = document.getElementById(`adv-circ-${prefix}-badge`);
+      const badgeEl = getCachedEl(`adv-circ-${prefix}-badge`);
       if (badgeEl) {
-        badgeEl.className = `stick-verdict-badge ${clsInfo.badgeClass}`;
-        badgeEl.textContent = badgeText;
+        const fullClass = `stick-verdict-badge ${clsInfo.badgeClass}`;
+        if (badgeEl.className !== fullClass) badgeEl.className = fullClass;
+        if (badgeEl.textContent !== badgeText) badgeEl.textContent = badgeText;
       }
 
       if (jit) {
@@ -575,8 +599,8 @@
 
     const p = state.polling;
     const setPollTxt = (id, val) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = val;
+      const el = getCachedEl(id);
+      if (el && el.textContent !== val) el.textContent = val;
     };
     setPollTxt('adv-poll-hz', p.observedHz !== null ? `${p.observedHz.toFixed(1)} Hz` : '—');
     setPollTxt('adv-poll-interval', p.avgIntervalMs !== null ? `${p.avgIntervalMs.toFixed(2)} ms` : '—');

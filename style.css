@@ -440,6 +440,7 @@ header h1 {
   filter: drop-shadow(0 0 7px #00e5ff);
   transition: transform 0.03s ease-out;
   pointer-events: none;
+  will-change: transform;
 }
 .photo-stick-puck.pressed {
   fill: rgba(255, 23, 68, 0.6);
@@ -587,6 +588,7 @@ header h1 {
   display: block;
   border-radius: 50%;
   box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+  contain: paint layout;
 }
 
 /* 2-Item Diagnostic Row: Movimiento & Resultado */
@@ -1351,6 +1353,7 @@ header h1 {
   border-radius: 50%;
   flex-shrink: 0;
   background: #0d0e15;
+  contain: paint layout;
 }
 .adv-circ-stats {
   display: flex;

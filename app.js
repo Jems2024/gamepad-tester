@@ -565,6 +565,16 @@ const LANG_FLAGS = {
 
 let currentLang = 'es';
 
+function escapeHtml(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/\//g, '&#x2F;');
+}
+
 function t(key) {
   const dict = TRANSLATIONS[currentLang] || TRANSLATIONS['es'];
   return dict[key] || TRANSLATIONS['es'][key] || key;
@@ -1518,25 +1528,44 @@ function processStickData(axes, now) {
   const rDist = Math.sqrt(rx * rx + ry * ry);
   const rAngle = (Math.atan2(ry, rx) * 180 / Math.PI + 360) % 360;
 
-  // Real-time telemetry output (Live updates every frame)
-  if (dom.stickLX) dom.stickLX.textContent    = (lx >= 0 ? '+' : '') + lx.toFixed(4);
-  if (dom.stickLY) dom.stickLY.textContent    = (ly >= 0 ? '+' : '') + ly.toFixed(4);
-  if (dom.stickLDist) dom.stickLDist.textContent = lDist.toFixed(4);
+  // Real-time telemetry output (dirty-check to avoid redundant DOM writes)
+  const prevCoords = state._prevStickCoords || {};
+  if (Math.abs((prevCoords.lx ?? 999) - lx) > 0.0003 || Math.abs((prevCoords.ly ?? 999) - ly) > 0.0003) {
+    if (dom.stickLX) dom.stickLX.textContent    = (lx >= 0 ? '+' : '') + lx.toFixed(4);
+    if (dom.stickLY) dom.stickLY.textContent    = (ly >= 0 ? '+' : '') + ly.toFixed(4);
+    if (dom.stickLDist) dom.stickLDist.textContent = lDist.toFixed(4);
+  }
 
-  if (dom.stickRX) dom.stickRX.textContent    = (rx >= 0 ? '+' : '') + rx.toFixed(4);
-  if (dom.stickRY) dom.stickRY.textContent    = (ry >= 0 ? '+' : '') + ry.toFixed(4);
-  if (dom.stickRDist) dom.stickRDist.textContent = rDist.toFixed(4);
+  if (Math.abs((prevCoords.rx ?? 999) - rx) > 0.0003 || Math.abs((prevCoords.ry ?? 999) - ry) > 0.0003) {
+    if (dom.stickRX) dom.stickRX.textContent    = (rx >= 0 ? '+' : '') + rx.toFixed(4);
+    if (dom.stickRY) dom.stickRY.textContent    = (ry >= 0 ? '+' : '') + ry.toFixed(4);
+    if (dom.stickRDist) dom.stickRDist.textContent = rDist.toFixed(4);
+  }
 
   // Status dots
-  if (dom.stickLStatusDot) dom.stickLStatusDot.className = 'stick-status-dot' + (lDist > 0.08 ? ' active' : '');
-  if (dom.stickRStatusDot) dom.stickRStatusDot.className = 'stick-status-dot' + (rDist > 0.08 ? ' active' : '');
+  const lActive = lDist > 0.08;
+  const rActive = rDist > 0.08;
+  if (state._prevLActive !== lActive) {
+    state._prevLActive = lActive;
+    if (dom.stickLStatusDot) dom.stickLStatusDot.className = 'stick-status-dot' + (lActive ? ' active' : '');
+  }
+  if (state._prevRActive !== rActive) {
+    state._prevRActive = rActive;
+    if (dom.stickRStatusDot) dom.stickRStatusDot.className = 'stick-status-dot' + (rActive ? ' active' : '');
+  }
 
-  // Record path trace (max 350 points)
-  state.stickHistoryL.push({ x: lx, y: ly });
-  if (state.stickHistoryL.length > 350) state.stickHistoryL.shift();
+  // Record path trace (only record when stick moved by > 0.002 to avoid GC / array thrashing when idle)
+  if (Math.abs((prevCoords.lx ?? 999) - lx) > 0.002 || Math.abs((prevCoords.ly ?? 999) - ly) > 0.002) {
+    state.stickHistoryL.push({ x: lx, y: ly });
+    if (state.stickHistoryL.length > 350) state.stickHistoryL.shift();
+  }
 
-  state.stickHistoryR.push({ x: rx, y: ry });
-  if (state.stickHistoryR.length > 350) state.stickHistoryR.shift();
+  if (Math.abs((prevCoords.rx ?? 999) - rx) > 0.002 || Math.abs((prevCoords.ry ?? 999) - ry) > 0.002) {
+    state.stickHistoryR.push({ x: rx, y: ry });
+    if (state.stickHistoryR.length > 350) state.stickHistoryR.shift();
+  }
+
+  state._prevStickCoords = { lx, ly, rx, ry };
 
   // Process 3-Phase Sequential State Machine for Sticks
   updateStickPhaseStateMachine('l', lx, ly, lDist, lAngle, now);
@@ -2260,6 +2289,28 @@ function startFullSuite() {
 // ─────────────────────────────────────────────────────────────
 function drawLargeStick(canvas, rawX, rawY, isLeft, history = []) {
   if (!canvas) return;
+
+  const stickKey = isLeft ? 'l' : 'r';
+  const stickData = state.stickMetrics[stickKey] || {};
+  const zones = stickData.zones || [];
+  const zoneMask = zones.map(v => (v >= BENCHMARKS.STICK.RANGE_PASS ? 2 : (v >= BENCHMARKS.STICK.RANGE_REVIEW ? 1 : 0))).join('');
+
+  // Performance optimization: skip redundant canvas clear & repaint when stick & zones are static
+  if (
+    canvas._lastX === rawX &&
+    canvas._lastY === rawY &&
+    canvas._lastHistoryLen === history.length &&
+    canvas._lastZoneMask === zoneMask &&
+    !canvas._forceRedraw
+  ) {
+    return;
+  }
+  canvas._lastX = rawX;
+  canvas._lastY = rawY;
+  canvas._lastHistoryLen = history.length;
+  canvas._lastZoneMask = zoneMask;
+  canvas._forceRedraw = false;
+
   const ctx = canvas.getContext('2d');
   const w = canvas.width;
   const h = canvas.height;
@@ -2329,9 +2380,6 @@ function drawLargeStick(canvas, rawX, rawY, isLeft, history = []) {
   // - GREEN: healthy full usable range (>= 0.72)
   // - YELLOW: direction reached but reduced range (0.50 <= d < 0.72)
   // - GRAY: unreached / dead direction (< 0.50)
-  const stickKey = isLeft ? 'l' : 'r';
-  const stickData = state.stickMetrics[stickKey] || {};
-  const zones = stickData.zones || [];
   const dirLabels = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
   const targetDist = (w / 2) * 0.83; // positioned cleanly outside the 1.15 guide ring
 
@@ -2440,47 +2488,85 @@ function drawLargeStick(canvas, rawX, rawY, isLeft, history = []) {
 // ─────────────────────────────────────────────────────────────
 function updateRawDiagnostics(gp) {
   if (!gp || !state.rawAccordionOpen) return;
-  if (dom.rawId) dom.rawId.textContent = gp.id || '—';
-  if (dom.rawIndex) dom.rawIndex.textContent = String(gp.index);
-  if (dom.rawMapping) dom.rawMapping.textContent = gp.mapping || 'non-standard';
-  if (dom.rawTotalBtns) dom.rawTotalBtns.textContent = String(gp.buttons.length);
-  if (dom.rawTotalAxes) dom.rawTotalAxes.textContent = String(gp.axes.length);
+  if (dom.rawId && dom.rawId.textContent !== gp.id) dom.rawId.textContent = gp.id || '—';
+  if (dom.rawIndex && dom.rawIndex.textContent !== String(gp.index)) dom.rawIndex.textContent = String(gp.index);
+  if (dom.rawMapping && dom.rawMapping.textContent !== (gp.mapping || 'non-standard')) dom.rawMapping.textContent = gp.mapping || 'non-standard';
+  if (dom.rawTotalBtns && dom.rawTotalBtns.textContent !== String(gp.buttons.length)) dom.rawTotalBtns.textContent = String(gp.buttons.length);
+  if (dom.rawTotalAxes && dom.rawTotalAxes.textContent !== String(gp.axes.length)) dom.rawTotalAxes.textContent = String(gp.axes.length);
 
-  // Raw Axes list
+  // Raw Axes list: cached elements to prevent DOM destruction / GC thrashing on every frame
   if (dom.rawAxesList) {
-    let axesHtml = '';
+    if (!state._rawAxesEls || state._rawAxesEls.length !== gp.axes.length) {
+      dom.rawAxesList.innerHTML = '';
+      state._rawAxesEls = [];
+      for (let i = 0; i < gp.axes.length; i++) {
+        const row = document.createElement('div');
+        row.className = 'raw-axis-row';
+        row.innerHTML = `
+          <span class="raw-axis-tag">Axis ${i}:</span>
+          <span class="raw-axis-val">0.000</span>
+          <div class="raw-axis-bar-bg">
+            <div class="raw-axis-bar-fill" style="width:50%;"></div>
+          </div>
+        `;
+        dom.rawAxesList.appendChild(row);
+        state._rawAxesEls.push({
+          valEl: row.querySelector('.raw-axis-val'),
+          fillEl: row.querySelector('.raw-axis-bar-fill'),
+          lastVal: null,
+        });
+      }
+    }
     for (let i = 0; i < gp.axes.length; i++) {
       const val = gp.axes[i] || 0;
-      const pct = Math.round(((val + 1) / 2) * 100);
-      axesHtml += `
-        <div class="raw-axis-row">
-          <span class="raw-axis-tag">Axis ${i}:</span>
-          <span class="raw-axis-val">${val >= 0 ? '+' : ''}${val.toFixed(3)}</span>
-          <div class="raw-axis-bar-bg">
-            <div class="raw-axis-bar-fill" style="width:${pct}%;"></div>
-          </div>
-        </div>
-      `;
+      const elObj = state._rawAxesEls[i];
+      if (elObj && (elObj.lastVal === null || Math.abs(elObj.lastVal - val) > 0.001)) {
+        elObj.lastVal = val;
+        const pct = Math.round(((val + 1) / 2) * 100);
+        elObj.valEl.textContent = (val >= 0 ? '+' : '') + val.toFixed(3);
+        elObj.fillEl.style.width = pct + '%';
+      }
     }
-    dom.rawAxesList.innerHTML = axesHtml;
   }
 
-  // Raw Buttons list
+  // Raw Buttons list: cached elements
   if (dom.rawButtonsList) {
-    let btnsHtml = '';
+    if (!state._rawBtnEls || state._rawBtnEls.length !== gp.buttons.length) {
+      dom.rawButtonsList.innerHTML = '';
+      state._rawBtnEls = [];
+      for (let i = 0; i < gp.buttons.length; i++) {
+        const row = document.createElement('div');
+        row.className = 'raw-btn-row';
+        row.innerHTML = `
+          <span class="raw-btn-tag">Btn ${i}:</span>
+          <span class="raw-btn-val">0.00</span>
+          <div class="raw-btn-indicator"></div>
+        `;
+        dom.rawButtonsList.appendChild(row);
+        state._rawBtnEls.push({
+          valEl: row.querySelector('.raw-btn-val'),
+          indEl: row.querySelector('.raw-btn-indicator'),
+          lastVal: null,
+          lastOn: null,
+        });
+      }
+    }
     for (let i = 0; i < gp.buttons.length; i++) {
       const b = gp.buttons[i];
       const val = typeof b === 'object' ? b.value : (b ? 1 : 0);
       const on = typeof b === 'object' ? b.pressed : (val > 0.5);
-      btnsHtml += `
-        <div class="raw-btn-row">
-          <span class="raw-btn-tag">Btn ${i}:</span>
-          <span class="raw-btn-val">${val.toFixed(2)}</span>
-          <div class="raw-btn-indicator ${on ? 'on' : ''}"></div>
-        </div>
-      `;
+      const elObj = state._rawBtnEls[i];
+      if (elObj) {
+        if (elObj.lastVal === null || Math.abs(elObj.lastVal - val) > 0.005) {
+          elObj.lastVal = val;
+          elObj.valEl.textContent = val.toFixed(2);
+        }
+        if (elObj.lastOn !== on) {
+          elObj.lastOn = on;
+          elObj.indEl.classList.toggle('on', on);
+        }
+      }
     }
-    dom.rawButtonsList.innerHTML = btnsHtml;
   }
 }
 
@@ -2676,40 +2762,65 @@ function highlightActiveOverlay(gp, axes) {
     const bState = state.buttonStates[i];
 
     if (el) {
-      if (isPressed) {
-        el.classList.add('pressed');
-      } else {
-        el.classList.remove('pressed');
+      if (el._wasPressed !== isPressed) {
+        el._wasPressed = isPressed;
+        if (isPressed) {
+          el.classList.add('pressed');
+        } else {
+          el.classList.remove('pressed');
+        }
       }
 
       if (bState) {
-        if (bState.isStuck) {
-          el.classList.add('stuck');
-          el.classList.remove('passed');
-        } else if (bState.clicks >= 3) {
-          el.classList.add('passed');
-          el.classList.remove('stuck');
+        const isStuck = !!bState.isStuck;
+        const isPassed = bState.clicks >= 3;
+        if (el._wasStuck !== isStuck || el._wasPassed !== isPassed) {
+          el._wasStuck = isStuck;
+          el._wasPassed = isPassed;
+          if (isStuck) {
+            el.classList.add('stuck');
+            el.classList.remove('passed');
+          } else if (isPassed) {
+            el.classList.add('passed');
+            el.classList.remove('stuck');
+          } else {
+            el.classList.remove('stuck', 'passed');
+          }
         }
       }
     }
   }
 
-  // Move stick pucks on photo overlay
+  // Move stick pucks on photo overlay (with threshold to avoid micro-recalculation)
   if (state.photoStickL) {
     const tx = axes.lx * 20;
     const ty = axes.ly * 20;
-    state.photoStickL.style.transform = `translate(${tx}px, ${ty}px)`;
+    if (state._lastPuckLTx === undefined || Math.abs(state._lastPuckLTx - tx) > 0.05 || Math.abs(state._lastPuckLTy - ty) > 0.05) {
+      state._lastPuckLTx = tx;
+      state._lastPuckLTy = ty;
+      state.photoStickL.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px)`;
+    }
     const btn10 = gp.buttons[10];
     const isL3 = btn10 ? (typeof btn10 === 'object' ? btn10.pressed : btn10 > 0.5) : false;
-    state.photoStickL.classList.toggle('pressed', isL3);
+    if (state._lastL3Pressed !== isL3) {
+      state._lastL3Pressed = isL3;
+      state.photoStickL.classList.toggle('pressed', isL3);
+    }
   }
   if (state.photoStickR) {
     const tx = axes.rx * 20;
     const ty = axes.ry * 20;
-    state.photoStickR.style.transform = `translate(${tx}px, ${ty}px)`;
+    if (state._lastPuckRTx === undefined || Math.abs(state._lastPuckRTx - tx) > 0.05 || Math.abs(state._lastPuckRTy - ty) > 0.05) {
+      state._lastPuckRTx = tx;
+      state._lastPuckRTy = ty;
+      state.photoStickR.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px)`;
+    }
     const btn11 = gp.buttons[11];
     const isR3 = btn11 ? (typeof btn11 === 'object' ? btn11.pressed : btn11 > 0.5) : false;
-    state.photoStickR.classList.toggle('pressed', isR3);
+    if (state._lastR3Pressed !== isR3) {
+      state._lastR3Pressed = isR3;
+      state.photoStickR.classList.toggle('pressed', isR3);
+    }
   }
 }
 
@@ -2943,7 +3054,9 @@ const DiagnosticStore = {
   getAll() {
     try {
       const raw = localStorage.getItem(this.KEY);
-      return raw ? JSON.parse(raw) : [];
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
     } catch (e) {
       return [];
     }
@@ -3036,9 +3149,9 @@ function renderHistoryTable(filter = '') {
   let filtered = records;
   if (f) {
     filtered = records.filter(r => 
-      (r.itemCode && r.itemCode.toLowerCase().includes(f)) ||
-      (r.device && r.device.toLowerCase().includes(f)) ||
-      (r.id && r.id.toLowerCase().includes(f))
+      (r.itemCode && String(r.itemCode).toLowerCase().includes(f)) ||
+      (r.device && String(r.device).toLowerCase().includes(f)) ||
+      (r.id && String(r.id).toLowerCase().includes(f))
     );
   }
 
@@ -3052,21 +3165,51 @@ function renderHistoryTable(filter = '') {
 
   filtered.forEach(r => {
     const tr = document.createElement('tr');
+    const safeItemCode = escapeHtml(r.itemCode || '—');
+    const safeDate = escapeHtml(r.date || '—');
+    const safeDevice = escapeHtml(r.device || '—');
+    const sl = r.stickL || {};
+    const sr = r.stickR || {};
+    const trigs = r.triggers || {};
+    const btns = r.buttons || {};
+    const safeLVerdict = escapeHtml(sl.verdict || '—');
+    const safeRVerdict = escapeHtml(sr.verdict || '—');
+    const safeL2Verdict = escapeHtml(trigs.l2Verdict || '—');
+    const safeBtns = escapeHtml(`${btns.passed || 0}/${btns.total || 0}`);
+    const safeOverall = escapeHtml(r.overallVerdict || '—');
+    const safeId = escapeHtml(r.id || '');
+
     tr.innerHTML = `
-      <td><strong>${r.itemCode}</strong></td>
-      <td>${r.date}</td>
-      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${r.device}">${r.device}</td>
-      <td><span class="stick-verdict-badge badge-${(r.stickL.verdict || 'pending').toLowerCase()}">${r.stickL.verdict || '—'}</span></td>
-      <td><span class="stick-verdict-badge badge-${(r.stickR.verdict || 'pending').toLowerCase()}">${r.stickR.verdict || '—'}</span></td>
-      <td><span class="stick-verdict-badge badge-${(r.triggers.l2Verdict || 'pending').toLowerCase()}">${r.triggers.l2Verdict || '—'}</span></td>
-      <td>${r.buttons.passed}/${r.buttons.total}</td>
-      <td><span class="stick-verdict-badge badge-${(r.overallVerdict || 'pending').toLowerCase()}">${r.overallVerdict}</span></td>
+      <td><strong>${safeItemCode}</strong></td>
+      <td>${safeDate}</td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${safeDevice}">${safeDevice}</td>
+      <td><span class="stick-verdict-badge badge-${(sl.verdict || 'pending').toLowerCase()}">${safeLVerdict}</span></td>
+      <td><span class="stick-verdict-badge badge-${(sr.verdict || 'pending').toLowerCase()}">${safeRVerdict}</span></td>
+      <td><span class="stick-verdict-badge badge-${(trigs.l2Verdict || 'pending').toLowerCase()}">${safeL2Verdict}</span></td>
+      <td>${safeBtns}</td>
+      <td><span class="stick-verdict-badge badge-${(r.overallVerdict || 'pending').toLowerCase()}">${safeOverall}</span></td>
       <td>
-        <button class="mini-btn" onclick="printSavedRecord('${r.id}')" title="Imprimir este informe">🖨</button>
-        <button class="mini-btn-danger" onclick="deleteSavedRecord('${r.id}')" title="Eliminar">✕</button>
+        <button class="mini-btn btn-history-print" data-record-id="${safeId}" title="Imprimir este informe">🖨</button>
+        <button class="mini-btn-danger btn-history-delete" data-record-id="${safeId}" title="Eliminar">✕</button>
       </td>
     `;
     dom.historyTableBody.appendChild(tr);
+  });
+}
+
+// Bind delegation listener on dom.historyTableBody once
+if (dom.historyTableBody && !dom.historyTableBody._hasActionListener) {
+  dom.historyTableBody._hasActionListener = true;
+  dom.historyTableBody.addEventListener('click', (e) => {
+    const printBtn = e.target.closest('.btn-history-print');
+    if (printBtn && printBtn.dataset.recordId) {
+      window.printSavedRecord(printBtn.dataset.recordId);
+      return;
+    }
+    const delBtn = e.target.closest('.btn-history-delete');
+    if (delBtn && delBtn.dataset.recordId) {
+      window.deleteSavedRecord(delBtn.dataset.recordId);
+    }
   });
 }
 

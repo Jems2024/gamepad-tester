@@ -372,7 +372,11 @@
     if (val === null || val === undefined || val === '') {
       return '"Not measured"';
     }
-    const str = String(val);
+    let str = String(val);
+    // Neutralize spreadsheet formula injection (=, +, -, @, tab, CR)
+    if (/^[=+\-@\t\r]/.test(str)) {
+      str = "'" + str;
+    }
     const escaped = str.replace(/"/g, '""');
     return `"${escaped}"`;
   }
@@ -562,7 +566,9 @@
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+      .replace(/\//g, '&#x2F;');
   }
 
   function onFrameTick(gp, axes) {
