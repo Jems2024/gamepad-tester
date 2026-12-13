@@ -12,7 +12,7 @@
 </head>
 <body>
 
-<!-- ── CLEAN COMPACT TOP NAVBAR ──────────────────────────────── -->
+<!-- ── CLEAN FROSTED-GLASS TOP NAVBAR ──────────────────────── -->
 <header>
   <div class="header-left">
     <h1><img src="assets/gamepad-icon-white.svg" alt="Gamepad" class="brand-icon"> <span data-i18n="appTitle">Gamepad Tester Pro</span></h1>
@@ -24,7 +24,7 @@
 
     <!-- Internal Item / Equipment Code Input -->
     <div class="item-code-wrap" title="Código interno / Número de artículo para trazabilidad">
-      <span class="code-label"><span class="icon">🏷️</span> <span data-i18n="itemCodeLabel">Nº Art:</span></span>
+      <span class="code-label"><span data-i18n="itemCodeLabel">Nº Art</span></span>
       <input id="item-code-input" type="text" placeholder="18427" value="18427" maxlength="20" autocomplete="off" spellcheck="false">
     </div>
   </div>
@@ -39,7 +39,7 @@
 
     <!-- Model Profile Selector -->
     <select id="model-select" class="compact-select" title="Perfil de asignación visual">
-      <option value="auto" data-i18n="modelAuto">🔍 Auto</option>
+      <option value="auto" data-i18n="modelAuto">Auto</option>
       <option value="ps5">PS5</option>
       <option value="ps4">PS4</option>
       <option value="ps3">PS3</option>
@@ -50,46 +50,63 @@
       <option value="generic">Genérico</option>
     </select>
 
-    <!-- Essential Actions with Icons -->
-    <button id="btn-next-controller-reset" class="action-btn" title="Iniciar nueva sesión para el siguiente mando sin recargar"><span>⏭</span> <span>Next Controller / Reset Test</span></button>
-    <button id="btn-webhid-calibrate" class="action-btn" title="Calibración de Joysticks e Inspección WebHID"><span>🔌</span> <span>Calibrate Joysticks (WebHID)</span></button>
-    <button id="btn-save-diag" class="action-btn" title="Guardar diagnóstico en historial"><span class="icon">💾</span> <span data-i18n="btnSaveDiag">Guardar</span></button>
-    <button id="btn-print-report" class="action-btn-primary" title="Imprimir informe oficial A4"><span class="icon">🖨</span> <span data-i18n="btnPrintReport">Imprimir</span></button>
-    <button id="btn-open-history" class="action-btn" title="Ver historial de revisiones"><span class="icon">🕘</span> <span data-i18n="btnHistory">Historial</span></button>
-    <button id="btn-toggle-details" class="action-btn-ghost" title="Desplegar diagnóstico técnico avanzado"><span class="icon">⚙</span> <span data-i18n="btnDetails">Detalles</span></button>
+    <!-- Essential Actions (Clean Apple-style SVG icons, zero emoji clutter) -->
+    <button id="btn-next-controller-reset" class="action-btn" title="Iniciar nueva sesión para el siguiente mando sin recargar">
+      <svg class="ui-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8a5.5 5.5 0 1 0 1.4-3.7L2.5 5.8"/><path d="M2.5 2.5v3.3h3.3"/></svg>
+      <span>Siguiente</span>
+    </button>
+    <button id="btn-save-diag" class="action-btn" title="Guardar diagnóstico en historial">
+      <svg class="ui-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13.5h10a1 1 0 0 0 1-1V5.2L10.8 2.5H3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1Z"/><path d="M5.5 2.5v3.5h5V2.5"/><path d="M5 13.5v-4h6v4"/></svg>
+      <span data-i18n="btnSaveDiag">Guardar</span>
+    </button>
+    <button id="btn-print-report" class="action-btn-primary" title="Imprimir informe oficial A4">
+      <svg class="ui-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6V2.5h7V6"/><rect x="2.5" y="6" width="11" height="5" rx="1.2"/><path d="M4.5 9.5h7v4h-7z"/></svg>
+      <span data-i18n="btnPrintReport">Imprimir</span>
+    </button>
+    <button id="btn-open-history" class="action-btn-ghost" title="Ver historial de revisiones">
+      <svg class="ui-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2.2 1.3"/></svg>
+      <span data-i18n="btnHistory">Historial</span>
+    </button>
+    <button id="btn-toggle-batch-bar" class="action-btn-ghost" title="Mostrar barra de lotes y exportación CSV">
+      <span>Lotes</span>
+    </button>
+    <button id="btn-toggle-details" class="action-btn-ghost" title="Desplegar diagnóstico técnico avanzado (Circularidad, WebHID, Raw)">
+      <svg class="ui-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.2"/><path d="M8 2.2v1.3M8 12.5v1.3M2.2 8h1.3M12.5 8h1.3M3.9 3.9l.9.9M11.2 11.2l.9.9M12.1 3.9l-.9.9M4.8 11.2l-.9.9"/></svg>
+      <span data-i18n="btnDetails">Avanzado</span>
+    </button>
   </div>
 </header>
 
 <!-- ── AUTOMATIC DISCONNECT NOTIFICATION BANNER (STEP 2) ──────── -->
 <div class="disconnect-banner" id="disconnect-notification-banner" style="display:none;" role="alert" aria-live="assertive">
   <div class="disconnect-banner-content">
-    <strong id="disconnect-banner-title">⚠ Controller disconnected during test</strong>
-    <span id="disconnect-banner-sub">Active measurements for this device were stopped to prevent stale readings. Saved batch records remain intact.</span>
+    <strong id="disconnect-banner-title">Mando desconectado durante la prueba</strong>
+    <span id="disconnect-banner-sub">Las mediciones activas se detuvieron para evitar lecturas obsoletas. Los registros guardados se conservan.</span>
   </div>
-  <button id="disconnect-banner-dismiss" class="mini-btn" title="Dismiss notification">✕</button>
+  <button id="disconnect-banner-dismiss" class="mini-btn" title="Cerrar aviso">✕</button>
 </div>
 
-<!-- ── LOCAL BATCH TESTING & PRODUCTIVITY BAR (STEP 5) ───────── -->
-<section class="productivity-bar" id="batch-productivity-bar" aria-label="Technician Batch Productivity Bar">
+<!-- ── LOCAL BATCH TESTING & PRODUCTIVITY BAR (HIDDEN BY DEFAULT FOR CLEAN UI) ── -->
+<section class="productivity-bar" id="batch-productivity-bar" style="display:none;" aria-label="Technician Batch Productivity Bar">
   <div class="prod-left">
     <label class="prod-sku-wrap" for="batch-sku-input">
-      <span class="prod-sku-label">Controller SKU / ID:</span>
+      <span class="prod-sku-label">SKU / ID:</span>
       <input id="batch-sku-input" type="text" placeholder="Scan or type SKU / ID..." value="18427" maxlength="40" autocomplete="off" spellcheck="false">
     </label>
-    <input id="batch-notes-input" class="prod-notes-input" type="text" placeholder="Quick notes (optional)..." maxlength="120" autocomplete="off">
+    <input id="batch-notes-input" class="prod-notes-input" type="text" placeholder="Notas rápidas…" maxlength="120" autocomplete="off">
   </div>
 
   <div class="prod-center" role="status" aria-live="polite">
-    <span class="prod-status-lbl">Global Status:</span>
+    <span class="prod-status-lbl">Estado:</span>
     <span id="batch-global-status-badge" class="batch-global-badge batch-status-incomplete">TEST INCOMPLETE</span>
-    <span id="batch-global-status-reasons" class="prod-status-reasons">Buttons: 0/16 verified • Triggers &lt; 0.99 • Center unmeasured</span>
+    <span id="batch-global-status-reasons" class="prod-status-reasons">Buttons: 0/16 verified</span>
   </div>
 
   <div class="prod-actions">
-    <button id="batch-next-controller-btn" class="mini-btn" title="Reset temporary session for next controller">⏭ Next Controller / Reset Test</button>
-    <button id="btn-save-batch" class="action-btn-primary" title="Save current controller record to local batch">💾 Save to Batch</button>
-    <button id="btn-export-batch-csv" class="mini-btn" title="Export all saved batch records as Excel-compatible CSV">📥 Export Batch (CSV)</button>
-    <button id="btn-toggle-batch-panel" class="mini-btn" title="Toggle Batch History Table">📦 Batch (<span id="batch-count-badge">0 saved</span>)</button>
+    <button id="batch-next-controller-btn" class="mini-btn" title="Reiniciar sesión temporal">Reiniciar</button>
+    <button id="btn-save-batch" class="action-btn-primary" title="Guardar en lote local">Guardar Lote</button>
+    <button id="btn-export-batch-csv" class="mini-btn" title="Exportar CSV">CSV</button>
+    <button id="btn-toggle-batch-panel" class="mini-btn" title="Ver tabla de lotes">Lote (<span id="batch-count-badge">0</span>)</button>
     <span id="batch-save-feedback" class="batch-save-feedback" aria-live="polite"></span>
   </div>
 </section>
@@ -159,12 +176,17 @@
         </div>
       </div>
 
-      <!-- Under Controller: Clean Compact Status Chip -->
+      <!-- Under Controller: Clean Compact Status Pill + Polling Rate + Rumble Test -->
       <div class="ctrl-bottom-chip" id="ctrl-bottom-chip" style="display:none;">
         <span class="chip-model" id="chip-model-name">DualShock 4</span>
-        <span class="chip-dot">●</span>
+        <span class="chip-sep">·</span>
         <span class="chip-status" id="chip-status-text">Conectado</span>
-        <span class="chip-progress" id="chip-btn-progress">0 / 16 ✓</span>
+        <span class="chip-progress" id="chip-btn-progress">0 / 16</span>
+        <span class="chip-poll-hz" id="chip-poll-hz" style="display:none;" title="Frecuencia observada (Hz)">— Hz</span>
+        <button id="btn-rumble-test" class="chip-rumble-btn" title="Probar motores de vibración (Izq / Der)">
+          <svg class="ui-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 4.5a5 5 0 0 0 0 7M11 4.5a5 5 0 0 1 0 7M2.8 2.8a7.5 7.5 0 0 0 0 10.4M13.2 2.8a7.5 7.5 0 0 1 0 10.4"/><circle cx="8" cy="8" r="1.5" fill="currentColor" stroke="none"/></svg>
+          <span data-i18n="btnRumble">Vibración</span>
+        </button>
       </div>
 
     </div>
@@ -173,24 +195,23 @@
   <!-- ── RIGHT: PRIMARY DIAGNOSTIC BENCH (68%) ─────────────────── -->
   <aside class="sidebar-section">
 
-    <!-- 1. Analog Stick Testing Center (Visual Focus) -->
+    <!-- 1. Analog Stick Testing Center (Visual Hero & Drift Scope) -->
     <div class="card card-sticks-large">
       <div class="card-header">
         <div class="header-title-group">
-          <span class="icon">🕹</span>
-          <span data-i18n="stickTestTitle">Sticks Analógicos — Análisis Cartesiano</span>
+          <span data-i18n="stickTestTitle">Sticks Analógicos</span>
         </div>
         <div class="header-actions">
-          <button id="stick-calibrate-center-btn" class="mini-btn" disabled aria-disabled="true" aria-label="Calibrate Stick Center" title="Calibrate Stick Center" data-i18n="btnCalibrateCenter">🎯 Calibrate Stick Center</button>
-          <button id="stick-sw-preview-toggle-btn" class="mini-btn" disabled title="Toggle Browser Software-Corrected Preview (Raw data remains authoritative)">👁 SW Preview: OFF</button>
-          <button id="stick-zoom-btn" class="mini-btn" title="Amplificar zona central" data-i18n="btnZoomCenter">🔍 Micro-Centro</button>
-          <button id="stick-suite-btn" class="action-btn-primary" title="Iniciar análisis de sticks" data-i18n="btnFullSuite">⚡ Suite Sticks</button>
-          <button id="stick-clear-trace-btn" class="mini-btn" title="Limpiar trayectoria" data-i18n="btnClearTrace">🔄 Limpiar</button>
+          <button id="stick-zoom-btn" class="mini-btn" title="Ampliar 5× zona central para inspeccionar drift y micro-oscilaciones" data-i18n="btnZoomCenter">Zoom 5×</button>
+          <button id="stick-calibrate-center-btn" class="mini-btn" disabled aria-disabled="true" aria-label="Calibrate Stick Center" title="Calibrar centro de sticks" data-i18n="btnCalibrateCenter">Calibrar centro</button>
+          <button id="stick-sw-preview-toggle-btn" class="mini-btn" style="display:none;" disabled title="Toggle Browser Software-Corrected Preview">SW Preview: OFF</button>
+          <button id="stick-suite-btn" class="mini-btn" style="display:none;" title="Iniciar análisis de sticks" data-i18n="btnFullSuite">Suite</button>
+          <button id="stick-clear-trace-btn" class="mini-btn" title="Limpiar trayectoria y medición" data-i18n="btnClearTrace">Limpiar</button>
         </div>
       </div>
 
-      <div id="stick-sw-preview-note" style="display:none;background:rgba(59,130,246,0.12);border-bottom:1px solid rgba(59,130,246,0.35);padding:4px 12px;font-size:11px;color:#93c5fd;">
-        <strong>👁 Software-Corrected Preview Active (Browser Only):</strong> Raw controller input remains 100% authoritative for all diagnostic verdicts. Software preview values (<span id="stick-sw-preview-live">LX: +0.0000 | LY: +0.0000 | RX: +0.0000 | RY: +0.0000</span>) apply only inside this browser view and do NOT affect games or consoles.
+      <div id="stick-sw-preview-note" style="display:none;background:rgba(10,132,255,0.10);border-bottom:1px solid rgba(10,132,255,0.28);padding:5px 14px;font-size:11px;color:#93c5fd;">
+        <strong>Vista previa software (solo navegador):</strong> <span id="stick-sw-preview-live">LX: +0.0000 | LY: +0.0000 | RX: +0.0000 | RY: +0.0000</span>
       </div>
 
       <div class="card-body sticks-large-body">
@@ -200,11 +221,17 @@
           <div class="stick-panel" id="stick-panel-l">
             <div class="stick-panel-header">
               <span class="stick-tag" data-i18n="stickLeftLabel">STICK IZQUIERDO</span>
+              <span class="drift-live-pill drift-pill-neutral" id="stick-l-drift-pill" data-i18n="driftMeasuring">Analizando centro…</span>
               <span class="stick-verdict-badge badge-neutral" id="stick-l-verdict" data-i18n="verdictPending">PENDIENTE</span>
               <span class="stick-status-dot" id="stick-l-status-dot"></span>
             </div>
             <div class="stick-canvas-wrapper">
               <canvas id="stick-l-canvas" class="stick-canvas-large" width="400" height="400"></canvas>
+            </div>
+
+            <!-- Live X/Y Drift Oscilloscope Sparkline -->
+            <div class="drift-osc-wrap" title="Osciloscopio de drift en tiempo real (Azul: X · Verde: Y)">
+              <canvas id="stick-l-osc-canvas" class="drift-osc-canvas" width="360" height="44"></canvas>
             </div>
             
             <!-- Streamlined Stick Diagnostic Status: Movimiento, Resultado -->
@@ -222,19 +249,19 @@
             <!-- Real-time Essential Telemetry -->
             <div class="stick-metrics-grid">
               <div class="metric-cell">
-                <span class="metric-label">X:</span>
+                <span class="metric-label">X</span>
                 <span class="metric-val" id="stick-l-x">+0.0000</span>
               </div>
               <div class="metric-cell">
-                <span class="metric-label">Y:</span>
+                <span class="metric-label">Y</span>
                 <span class="metric-val" id="stick-l-y">+0.0000</span>
               </div>
               <div class="metric-cell highlight">
-                <span class="metric-label" data-i18n="metricOffset">Desvío:</span>
+                <span class="metric-label" data-i18n="metricOffset">Desvío</span>
                 <span class="metric-val" id="stick-l-dist">0.0000</span>
               </div>
               <div class="metric-cell">
-                <span class="metric-label" data-i18n="metricZones">8 Zonas:</span>
+                <span class="metric-label" data-i18n="metricZones">Zonas</span>
                 <span class="metric-val" id="stick-l-circ-val">0/8</span>
               </div>
             </div>
@@ -244,11 +271,17 @@
           <div class="stick-panel" id="stick-panel-r">
             <div class="stick-panel-header">
               <span class="stick-tag" data-i18n="stickRightLabel">STICK DERECHO</span>
+              <span class="drift-live-pill drift-pill-neutral" id="stick-r-drift-pill" data-i18n="driftMeasuring">Analizando centro…</span>
               <span class="stick-verdict-badge badge-neutral" id="stick-r-verdict" data-i18n="verdictPending">PENDIENTE</span>
               <span class="stick-status-dot" id="stick-r-status-dot"></span>
             </div>
             <div class="stick-canvas-wrapper">
               <canvas id="stick-r-canvas" class="stick-canvas-large" width="400" height="400"></canvas>
+            </div>
+
+            <!-- Live X/Y Drift Oscilloscope Sparkline -->
+            <div class="drift-osc-wrap" title="Osciloscopio de drift en tiempo real (Azul: X · Verde: Y)">
+              <canvas id="stick-r-osc-canvas" class="drift-osc-canvas" width="360" height="44"></canvas>
             </div>
 
             <!-- Streamlined Stick Diagnostic Status: Movimiento, Resultado -->
@@ -266,19 +299,19 @@
             <!-- Real-time Essential Telemetry -->
             <div class="stick-metrics-grid">
               <div class="metric-cell">
-                <span class="metric-label">X:</span>
+                <span class="metric-label">X</span>
                 <span class="metric-val" id="stick-r-x">+0.0000</span>
               </div>
               <div class="metric-cell">
-                <span class="metric-label">Y:</span>
+                <span class="metric-label">Y</span>
                 <span class="metric-val" id="stick-r-y">+0.0000</span>
               </div>
               <div class="metric-cell highlight">
-                <span class="metric-label" data-i18n="metricOffset">Desvío:</span>
+                <span class="metric-label" data-i18n="metricOffset">Desvío</span>
                 <span class="metric-val" id="stick-r-dist">0.0000</span>
               </div>
               <div class="metric-cell">
-                <span class="metric-label">8 Zonas:</span>
+                <span class="metric-label" data-i18n="metricZones">Zonas</span>
                 <span class="metric-val" id="stick-r-circ-val">0/8</span>
               </div>
             </div>
@@ -292,7 +325,6 @@
     <div class="card card-triggers">
       <div class="card-header">
         <div class="header-title-group">
-          <span class="icon">🎯</span>
           <span data-i18n="triggersTestTitle">Gatillos Analógicos (L2 / R2)</span>
         </div>
         <div class="header-actions">
@@ -342,12 +374,11 @@
     <div class="card card-buttons">
       <div class="card-header">
         <div class="header-title-group">
-          <span class="icon">⌨</span>
           <span data-i18n="buttonsTestTitle">Matriz de Botones</span>
         </div>
         <div class="header-actions">
-          <span class="btn-summary-badge" id="buttons-summary-badge">0 / 0 ✓</span>
-          <button id="btn-reset-buttons-test" class="mini-btn" title="Reiniciar verificación" data-i18n="btnResetValidation">🔄</button>
+          <span class="btn-summary-badge" id="buttons-summary-badge">0 / 0</span>
+          <button id="btn-reset-buttons-test" class="mini-btn" title="Reiniciar verificación">Reiniciar</button>
         </div>
       </div>
       <div class="card-body">
@@ -360,21 +391,21 @@
     <!-- 4. Overall Certified Quality Verdict Card -->
     <div class="card card-verdict" id="card-verdict">
       <div class="verdict-banner">
-        <span class="verdict-label" data-i18n="lblOverallVerdict">CERTIFICACIÓN TÉCNICA:</span>
+        <span class="verdict-label" data-i18n="lblOverallVerdict">CERTIFICACIÓN TÉCNICA</span>
         <span class="verdict-stamp stamp-pending" id="overall-verdict-stamp" data-i18n="verdictPending">PENDIENTE</span>
-        <button id="btn-quick-save" class="action-btn-primary" style="margin-left:auto;"><span class="icon">💾</span> <span data-i18n="btnSaveDiag">Guardar</span></button>
+        <button id="btn-quick-save" class="action-btn-primary" style="margin-left:auto;"><span data-i18n="btnSaveDiag">Guardar</span></button>
       </div>
     </div>
 
-    <!-- 4B. Advanced Joystick Diagnostics (Circularity 36/72 Sectors, Update Frequency Hz & Jitter) + WebHID Panel -->
-    <div class="card card-adv-diag" id="adv-diagnostics-card">
+    <!-- 4B. Advanced Joystick Diagnostics (Collapsed inside Avanzado drawer by default for clean UI) -->
+    <div class="card card-adv-diag" id="adv-diagnostics-card" style="display:none;">
       <div class="card-header">
         <div class="header-title-group">
-          <span class="icon">📐</span>
-          <span>Advanced Joystick Diagnostics (Circularity, Update Frequency &amp; WebHID)</span>
+          <span>Diagnóstico Avanzado · Circularidad, Frecuencia &amp; WebHID</span>
         </div>
         <div class="header-actions">
-          <button id="btn-webhid-connect" class="mini-btn" title="Connect controller via WebHID to inspect VID/PID and descriptors">🔌 Inspect WebHID Device</button>
+          <button id="btn-webhid-calibrate" class="mini-btn" title="Calibración de Joysticks e Inspección WebHID">Calibración WebHID</button>
+          <button id="btn-webhid-connect" class="mini-btn" title="Conectar mando vía WebHID para inspeccionar VID/PID">Inspeccionar WebHID</button>
         </div>
       </div>
       <div class="card-body adv-diag-body">

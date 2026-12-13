@@ -31,6 +31,10 @@
     return {
       leftRestRadii: [],
       rightRestRadii: [],
+      prevL: null,
+      prevR: null,
+      stationaryFramesL: 0,
+      stationaryFramesR: 0,
       leftCenterDeviation: null,
       rightCenterDeviation: null,
       leftCenterSampled: false,
@@ -69,8 +73,13 @@
 
     if (typeof lx === 'number' && typeof ly === 'number' && Number.isFinite(lx) && Number.isFinite(ly)) {
       const rL = Math.hypot(lx, ly);
-      // Capture samples when stick is untouched (below active movement deflection threshold 0.22)
-      if (rL <= 0.22) {
+      const velL = session.prevL ? Math.hypot(lx - session.prevL.x, ly - session.prevL.y) : 0;
+      session.prevL = { x: lx, y: ly };
+      if (velL < 0.015 && rL < 0.90) session.stationaryFramesL = (session.stationaryFramesL || 0) + 1;
+      else if (velL >= 0.025) session.stationaryFramesL = 0;
+
+      // Capture samples when near center OR stationary off-center (catches severe drift > 0.22!)
+      if (rL <= 0.25 || session.stationaryFramesL >= 30) {
         session.leftRestRadii.push(rL);
         if (session.leftRestRadii.length > 180) session.leftRestRadii.shift();
         if (session.leftRestRadii.length >= MIN_REST_SAMPLES_REQUIRED) {
@@ -82,7 +91,12 @@
 
     if (typeof rx === 'number' && typeof ry === 'number' && Number.isFinite(rx) && Number.isFinite(ry)) {
       const rR = Math.hypot(rx, ry);
-      if (rR <= 0.22) {
+      const velR = session.prevR ? Math.hypot(rx - session.prevR.x, ry - session.prevR.y) : 0;
+      session.prevR = { x: rx, y: ry };
+      if (velR < 0.015 && rR < 0.90) session.stationaryFramesR = (session.stationaryFramesR || 0) + 1;
+      else if (velR >= 0.025) session.stationaryFramesR = 0;
+
+      if (rR <= 0.25 || session.stationaryFramesR >= 30) {
         session.rightRestRadii.push(rR);
         if (session.rightRestRadii.length > 180) session.rightRestRadii.shift();
         if (session.rightRestRadii.length >= MIN_REST_SAMPLES_REQUIRED) {

@@ -27,11 +27,17 @@ const TRANSLATIONS = {
     activeCtrlLabel: "Mando Activo:",
     none: "Ninguno",
     noConnectedGamepads: "Sin mandos conectados",
-    modelAuto: "🔍 Auto",
+    modelAuto: "Auto",
     btnSaveDiag: "Guardar",
     btnPrintReport: "Imprimir",
     btnHistory: "Historial",
-    btnDetails: "Detalles",
+    btnDetails: "Avanzado",
+    btnRumble: "Vibración",
+    driftMeasuring: "Analizando centro…",
+    driftStable: "Estable",
+    driftMild: "Deriva leve",
+    driftDetected: "Drift detectado",
+    driftUnstable: "Inestable",
     stepButtons: "Botones",
     stepTriggers: "Gatillos",
     stepStickL: "Stick Izq.",
@@ -39,12 +45,12 @@ const TRANSLATIONS = {
     stepCert: "Certificación",
     lblOverallVerdict: "CERTIFICACIÓN TÉCNICA:",
     chipConnected: "Conectado",
-    stickTestTitle: "Sticks Analógicos — Análisis Cartesiano",
-    btnCalibrateCenter: "🎯 Calibrate Stick Center",
-    btnZoomCenter: "🔍 Micro-Centro",
-    btnFullSuite: "⚡ Suite Sticks",
-    btnDriftTest: "▶ Reposo (2s)",
-    btnClearTrace: "🔄 Limpiar",
+    stickTestTitle: "Sticks Analógicos",
+    btnCalibrateCenter: "Calibrar centro",
+    btnZoomCenter: "Zoom 5×",
+    btnFullSuite: "Suite",
+    btnDriftTest: "Reposo",
+    btnClearTrace: "Limpiar",
     stickLeftLabel: "STICK IZQUIERDO",
     stickRightLabel: "STICK DERECHO",
     phaseRest: "Reposo",
@@ -134,11 +140,17 @@ const TRANSLATIONS = {
     activeCtrlLabel: "Active Controller:",
     none: "None",
     noConnectedGamepads: "No connected controllers",
-    modelAuto: "🔍 Auto",
+    modelAuto: "Auto",
     btnSaveDiag: "Save",
     btnPrintReport: "Print",
     btnHistory: "History",
-    btnDetails: "Details",
+    btnDetails: "Advanced",
+    btnRumble: "Rumble",
+    driftMeasuring: "Analyzing center…",
+    driftStable: "Stable",
+    driftMild: "Mild drift",
+    driftDetected: "Drift detected",
+    driftUnstable: "Unstable",
     stepButtons: "Buttons",
     stepTriggers: "Triggers",
     stepStickL: "Stick L",
@@ -146,12 +158,12 @@ const TRANSLATIONS = {
     stepCert: "Certification",
     lblOverallVerdict: "TECHNICAL CERTIFICATION:",
     chipConnected: "Connected",
-    stickTestTitle: "Analog Sticks — Cartesian Analysis",
-    btnCalibrateCenter: "🎯 Calibrate Stick Center",
-    btnZoomCenter: "🔍 Micro-Center",
-    btnFullSuite: "⚡ Sticks Suite",
-    btnDriftTest: "▶ Rest Test (2s)",
-    btnClearTrace: "🔄 Clear",
+    stickTestTitle: "Analog Sticks",
+    btnCalibrateCenter: "Calibrate center",
+    btnZoomCenter: "5× Zoom",
+    btnFullSuite: "Suite",
+    btnDriftTest: "Rest",
+    btnClearTrace: "Clear",
     stickLeftLabel: "LEFT STICK",
     stickRightLabel: "RIGHT STICK",
     phaseRest: "Rest",
@@ -241,11 +253,17 @@ const TRANSLATIONS = {
     activeCtrlLabel: "Controller Attivo:",
     none: "Nessuno",
     noConnectedGamepads: "Nessun controller connesso",
-    modelAuto: "🔍 Auto",
+    modelAuto: "Auto",
     btnSaveDiag: "Salva",
     btnPrintReport: "Stampa",
     btnHistory: "Cronologia",
-    btnDetails: "Dettagli",
+    btnDetails: "Avanzate",
+    btnRumble: "Vibrazione",
+    driftMeasuring: "Analisi centro…",
+    driftStable: "Stabile",
+    driftMild: "Deriva lieve",
+    driftDetected: "Drift rilevato",
+    driftUnstable: "Instabile",
     stepButtons: "Pulsanti",
     stepTriggers: "Grilletti",
     stepStickL: "Stick Sin.",
@@ -253,12 +271,12 @@ const TRANSLATIONS = {
     stepCert: "Certificazione",
     lblOverallVerdict: "CERTIFICAZIONE TECNICA:",
     chipConnected: "Collegato",
-    stickTestTitle: "Stick Analogici — Analisi Cartesiana",
-    btnCalibrateCenter: "🎯 Calibrate Stick Center",
-    btnZoomCenter: "🔍 Micro-Centro",
-    btnFullSuite: "⚡ Suite Stick",
-    btnDriftTest: "▶ Riposo (2s)",
-    btnClearTrace: "🔄 Reimposta",
+    stickTestTitle: "Stick Analogici",
+    btnCalibrateCenter: "Calibra centro",
+    btnZoomCenter: "Zoom 5×",
+    btnFullSuite: "Suite",
+    btnDriftTest: "Riposo",
+    btnClearTrace: "Pulisci",
     stickLeftLabel: "STICK SINISTRO",
     stickRightLabel: "STICK DESTRO",
     phaseRest: "Riposo",
@@ -348,11 +366,17 @@ const TRANSLATIONS = {
     activeCtrlLabel: "Manette Active:",
     none: "Aucun",
     noConnectedGamepads: "Aucune manette connectée",
-    modelAuto: "🔍 Auto",
+    modelAuto: "Auto",
     btnSaveDiag: "Sauvegarder",
     btnPrintReport: "Imprimer",
     btnHistory: "Historique",
-    btnDetails: "Détails",
+    btnDetails: "Avancé",
+    btnRumble: "Vibration",
+    driftMeasuring: "Analyse du centre…",
+    driftStable: "Stable",
+    driftMild: "Dérive légère",
+    driftDetected: "Drift détecté",
+    driftUnstable: "Instable",
     stepButtons: "Boutons",
     stepTriggers: "Gâchettes",
     stepStickL: "Stick G",
@@ -360,12 +384,12 @@ const TRANSLATIONS = {
     stepCert: "Certification",
     lblOverallVerdict: "CERTIFICATION TECHNIQUE :",
     chipConnected: "Connecté",
-    stickTestTitle: "Sticks Analogiques — Analyse Cartésienne",
-    btnCalibrateCenter: "🎯 Calibrate Stick Center",
-    btnZoomCenter: "🔍 Micro-Centre",
-    btnFullSuite: "⚡ Suite Sticks",
-    btnDriftTest: "▶ Test Repos (2s)",
-    btnClearTrace: "🔄 Effacer",
+    stickTestTitle: "Sticks Analogiques",
+    btnCalibrateCenter: "Calibrer centre",
+    btnZoomCenter: "Zoom 5×",
+    btnFullSuite: "Suite",
+    btnDriftTest: "Repos",
+    btnClearTrace: "Effacer",
     stickLeftLabel: "STICK GAUCHE",
     stickRightLabel: "STICK DROIT",
     phaseRest: "Repos",
@@ -455,11 +479,17 @@ const TRANSLATIONS = {
     activeCtrlLabel: "Aktiver Controller:",
     none: "Keiner",
     noConnectedGamepads: "Keine Controller verbunden",
-    modelAuto: "🔍 Auto",
+    modelAuto: "Auto",
     btnSaveDiag: "Speichern",
     btnPrintReport: "Drucken",
     btnHistory: "Verlauf",
-    btnDetails: "Details",
+    btnDetails: "Erweitert",
+    btnRumble: "Vibration",
+    driftMeasuring: "Zentrum prüfen…",
+    driftStable: "Stabil",
+    driftMild: "Leichter Drift",
+    driftDetected: "Drift erkannt",
+    driftUnstable: "Instabil",
     stepButtons: "Tasten",
     stepTriggers: "Trigger",
     stepStickL: "Stick L",
@@ -467,12 +497,12 @@ const TRANSLATIONS = {
     stepCert: "Zertifizierung",
     lblOverallVerdict: "TECHNISCHE ZERTIFIZIERUNG:",
     chipConnected: "Verbunden",
-    stickTestTitle: "Analogsticks — Kartesische Analyse",
-    btnCalibrateCenter: "🎯 Calibrate Stick Center",
-    btnZoomCenter: "🔍 Mikro-Zentrum",
-    btnFullSuite: "⚡ Stick-Suite",
-    btnDriftTest: "▶ Ruhe-Test (2s)",
-    btnClearTrace: "🔄 Löschen",
+    stickTestTitle: "Analogsticks",
+    btnCalibrateCenter: "Zentrum kalibrieren",
+    btnZoomCenter: "5× Zoom",
+    btnFullSuite: "Suite",
+    btnDriftTest: "Ruhe",
+    btnClearTrace: "Löschen",
     stickLeftLabel: "LINKER STICK",
     stickRightLabel: "RECHTER STICK",
     phaseRest: "Ruhe",
@@ -896,6 +926,8 @@ const dom = {
   chipModelName:       document.getElementById('chip-model-name'),
   chipStatusText:      document.getElementById('chip-status-text'),
   chipBtnProgress:     document.getElementById('chip-btn-progress'),
+  chipPollHz:          document.getElementById('chip-poll-hz'),
+  btnRumbleTest:       document.getElementById('btn-rumble-test'),
 
   // Large Stick Testing Center
   stickZoomBtn:        document.getElementById('stick-zoom-btn'),
@@ -903,6 +935,10 @@ const dom = {
   stickClearTraceBtn:  document.getElementById('stick-clear-trace-btn'),
   stickLCanvas:        document.getElementById('stick-l-canvas'),
   stickRCanvas:        document.getElementById('stick-r-canvas'),
+  stickLOscCanvas:     document.getElementById('stick-l-osc-canvas'),
+  stickROscCanvas:     document.getElementById('stick-r-osc-canvas'),
+  stickLDriftPill:     document.getElementById('stick-l-drift-pill'),
+  stickRDriftPill:     document.getElementById('stick-r-drift-pill'),
   stickLStatusDot:     document.getElementById('stick-l-status-dot'),
   stickRStatusDot:     document.getElementById('stick-r-status-dot'),
   stickLVerdict:       document.getElementById('stick-l-verdict'),
@@ -955,8 +991,11 @@ const dom = {
   overallVerdictStamp: document.getElementById('overall-verdict-stamp'),
   btnQuickSave:        document.getElementById('btn-quick-save'),
 
-  // Raw Technical Drawer
+  // Raw Technical Drawer & Advanced Panel
   rawDiagCard:         document.getElementById('raw-diag-card'),
+  advDiagCard:         document.getElementById('adv-diagnostics-card'),
+  batchProdBar:        document.getElementById('batch-productivity-bar'),
+  btnToggleBatchBar:   document.getElementById('btn-toggle-batch-bar'),
   btnCloseDetails:     document.getElementById('btn-close-details'),
   rawId:               document.getElementById('raw-id'),
   rawIndex:            document.getElementById('raw-index'),
@@ -1019,8 +1058,9 @@ let state = {
   activeGpIndex:        null,
   knownGamepads:        new Map(),
   model:                'ps4',
-  centerZoom:           true,
+  centerZoom:           false,
   rawAccordionOpen:     false,
+  batchBarOpen:         false,
   lastActiveSwitchTime: 0,
   rafId:                null,
 
@@ -1571,9 +1611,24 @@ function processStickData(axes, now) {
   updateStickPhaseStateMachine('l', lx, ly, lDist, lAngle, now);
   updateStickPhaseStateMachine('r', rx, ry, rDist, rAngle, now);
 
-  // Draw Canvases
+  // Draw Canvases (Main Dial + Live X/Y Drift Oscilloscope)
   drawLargeStick(dom.stickLCanvas, lx, ly, true, state.stickHistoryL);
   drawLargeStick(dom.stickRCanvas, rx, ry, false, state.stickHistoryR);
+  drawDriftOscilloscope(dom.stickLOscCanvas, state.stickMetrics.l, lx, ly);
+  drawDriftOscilloscope(dom.stickROscCanvas, state.stickMetrics.r, rx, ry);
+
+  // Subtle live polling rate readout in controller chip (throttled to ~2Hz)
+  if (dom.chipPollHz && (!state._lastHzUiTime || (now - state._lastHzUiTime) > 500)) {
+    state._lastHzUiTime = now;
+    if (typeof window !== 'undefined' && window.AdvancedStickDiagnostics && typeof window.AdvancedStickDiagnostics.getSnapshot === 'function') {
+      const snap = window.AdvancedStickDiagnostics.getSnapshot();
+      const hz = snap && snap.polling ? snap.polling.observedHz : null;
+      if (hz && Number.isFinite(hz)) {
+        dom.chipPollHz.textContent = `${Math.round(hz)} Hz`;
+        dom.chipPollHz.style.display = 'inline-flex';
+      }
+    }
+  }
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -1714,6 +1769,32 @@ function finishStickDiagnostic(stick) {
   updateOverallVerdict();
 }
 
+function updateStickDriftPill(stick, m) {
+  const pill = (stick === 'l') ? dom.stickLDriftPill : dom.stickRDriftPill;
+  if (!pill) return;
+
+  if (!m.restVerdict || m.drift === null || m.drift === undefined) {
+    pill.className = 'drift-live-pill drift-pill-neutral';
+    pill.textContent = t('driftMeasuring');
+    return;
+  }
+
+  const dStr = m.drift.toFixed(3);
+  if (m.restVerdict === 'FAIL') {
+    pill.className = 'drift-live-pill drift-pill-fail';
+    const isJitterFail = (m.drift <= BENCHMARKS.STICK.DRIFT_FAIL && (m.peakToPeak >= 0.095 || m.jitter >= 0.038));
+    pill.textContent = isJitterFail
+      ? `${t('driftUnstable')} · Δ${(m.peakToPeak || m.jitter).toFixed(3)}`
+      : `${t('driftDetected')} · ${dStr}`;
+  } else if (m.restVerdict === 'REVIEW') {
+    pill.className = 'drift-live-pill drift-pill-review';
+    pill.textContent = `${t('driftMild')} · ${dStr}`;
+  } else {
+    pill.className = 'drift-live-pill drift-pill-pass';
+    pill.textContent = `${t('driftStable')} · ${dStr}`;
+  }
+}
+
 function updateStickPhaseStateMachine(stick, x, y, dist, angle, now) {
   const m = state.stickMetrics[stick];
   const isLeft = (stick === 'l');
@@ -1722,46 +1803,111 @@ function updateStickPhaseStateMachine(stick, x, y, dist, angle, now) {
   const moveVal    = isLeft ? dom.phaseLMoveVal    : dom.phaseRMoveVal;
   const badgeEl    = isLeft ? dom.stickLVerdict    : dom.stickRVerdict;
 
-  // 1. Silent Background Resting Drift & Jitter Monitoring (untouched stick)
-  // Gathers data silently without interrupting or requiring button presses
-  if (dist <= 0.18) {
+  // 0. Live Oscilloscope Ring Buffer (~2s at 60Hz) & Velocity / Wiper Dropout Tracker
+  if (!m.waveBuffer) m.waveBuffer = [];
+  m.waveBuffer.push({ x, y, dist });
+  if (m.waveBuffer.length > 120) m.waveBuffer.shift();
+
+  let vel = 0;
+  let dt = 16;
+  if (m.prevRaw && m.prevRaw.time > 0) {
+    vel = Math.hypot(x - m.prevRaw.x, y - m.prevRaw.y);
+    dt = Math.max(1, now - m.prevRaw.time);
+
+    // Fixed Potentiometer Wiper Dropout Detection (runs on ALL frames, never gated by dist >= 0.45):
+    // Catches instantaneous collapse from outer rim (>=0.55) to near-center (<0.18) followed by bounce-back
+    if (dt < 45) {
+      if (m.prevRaw.dist >= 0.55 && dist < 0.18) {
+        m.lastDropTime = now;
+      } else if (m.lastDropTime && (now - m.lastDropTime) < 150 && dist >= 0.50) {
+        m.moveDropouts++;
+        m.lastDropTime = 0;
+      }
+      // Erratic single-frame coordinate jump (potentiometer glitch spike)
+      if (vel > 0.58 && dt < 30) {
+        m.moveGlitches++;
+      }
+    }
+  }
+  m.prevRaw = { x, y, dist, time: now };
+
+  // Track stationary frames (enables catching severe static drift > 0.18 with zero blind spot!)
+  if (vel < 0.015 && dist < 0.90) {
+    m.stationaryFrames = (m.stationaryFrames || 0) + 1;
+  } else if (vel >= 0.025) {
+    m.stationaryFrames = 0;
+  }
+
+  // 1. Multi-Mode Silent Resting Drift & 2D RMS Jitter Monitoring
+  // Captures samples whenever stick is near center (<= 0.25) OR stationary at ANY off-center drift (< 0.90)
+  if (dist <= 0.25 || m.stationaryFrames >= 30) {
     if (!m.silentRestSamples) m.silentRestSamples = [];
     m.silentRestSamples.push({ x, y, dist, time: now });
-    if (m.silentRestSamples.length > 300) {
+    if (m.silentRestSamples.length > 180) {
       m.silentRestSamples.shift();
     }
 
     if (m.silentRestSamples.length >= 25) {
+      const n = m.silentRestSamples.length;
       const sortedDists = m.silentRestSamples.map(pt => pt.dist).sort((a, b) => a - b);
-      const p90Idx = Math.floor(sortedDists.length * 0.90);
+      const p90Idx = Math.floor(n * 0.90);
       const sustainedDist = sortedDists[p90Idx];
-      const avgDist = m.silentRestSamples.reduce((a, b) => a + b.dist, 0) / m.silentRestSamples.length;
-      const variance = m.silentRestSamples.reduce((a, b) => a + Math.pow(b.dist - avgDist, 2), 0) / m.silentRestSamples.length;
-      const jitter = Math.sqrt(variance);
+
+      // True 2D RMS Jitter + Peak-to-Peak Span (catches symmetric oscillation across 0!)
+      let sumX = 0, sumY = 0;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (let i = 0; i < n; i++) {
+        const pt = m.silentRestSamples[i];
+        sumX += pt.x;
+        sumY += pt.y;
+        if (pt.x < minX) minX = pt.x;
+        if (pt.x > maxX) maxX = pt.x;
+        if (pt.y < minY) minY = pt.y;
+        if (pt.y > maxY) maxY = pt.y;
+      }
+      const meanX = sumX / n;
+      const meanY = sumY / n;
+      let sumSq2D = 0;
+      for (let i = 0; i < n; i++) {
+        const dx = m.silentRestSamples[i].x - meanX;
+        const dy = m.silentRestSamples[i].y - meanY;
+        sumSq2D += dx * dx + dy * dy;
+      }
+      const jitter2D = Math.sqrt(sumSq2D / n);
+      const peakToPeak = Math.max(maxX - minX, maxY - minY);
 
       m.drift = parseFloat(sustainedDist.toFixed(4));
-      m.jitter = parseFloat(jitter.toFixed(4));
+      m.jitter = parseFloat(jitter2D.toFixed(4));
+      m.peakToPeak = parseFloat(peakToPeak.toFixed(4));
 
-      // Commercial tolerances for used controllers:
-      // Small numerical deviations (X=0.01, Y=0.02 -> dist=0.022) are comfortably PASS
-      if (sustainedDist <= BENCHMARKS.STICK.DRIFT_PASS && jitter <= BENCHMARKS.STICK.JITTER_PASS) {
-        m.restVerdict = 'PASS';
-      } else if (sustainedDist <= BENCHMARKS.STICK.DRIFT_REVIEW) {
+      const prevRestVerdict = m.restVerdict;
+      // Commercial second-hand tolerances:
+      // Minor wear (e.g. 0.01-0.06) = PASS; moderate drift/jitter = REVIEW; clear drift or phantom oscillation = FAIL
+      if (sustainedDist > BENCHMARKS.STICK.DRIFT_FAIL || peakToPeak >= 0.095 || jitter2D >= 0.038) {
+        m.restVerdict = 'FAIL';
+      } else if (sustainedDist > BENCHMARKS.STICK.DRIFT_PASS || peakToPeak >= 0.055 || jitter2D > BENCHMARKS.STICK.JITTER_PASS) {
         m.restVerdict = 'REVIEW';
       } else {
-        m.restVerdict = 'FAIL';
+        m.restVerdict = 'PASS';
       }
 
       m.tests.center = m.restVerdict;
-      m.tests.noise  = (jitter <= BENCHMARKS.STICK.JITTER_PASS) ? 'PASS' : 'REVIEW';
+      m.tests.noise  = (jitter2D <= BENCHMARKS.STICK.JITTER_PASS && peakToPeak < 0.055) ? 'PASS' : (jitter2D >= 0.038 || peakToPeak >= 0.095 ? 'FAIL' : 'REVIEW');
 
       // Update silent telemetry for Technical Details drawer and Print report
       if (isLeft) {
         if (dom.stickLDriftVal) dom.stickLDriftVal.textContent = sustainedDist.toFixed(3);
-        if (dom.stickLJitterVal) dom.stickLJitterVal.textContent = jitter.toFixed(3);
+        if (dom.stickLJitterVal) dom.stickLJitterVal.textContent = jitter2D.toFixed(3);
       } else {
         if (dom.stickRDriftVal) dom.stickRDriftVal.textContent = sustainedDist.toFixed(3);
-        if (dom.stickRJitterVal) dom.stickRJitterVal.textContent = jitter.toFixed(3);
+        if (dom.stickRJitterVal) dom.stickRJitterVal.textContent = jitter2D.toFixed(3);
+      }
+
+      updateStickDriftPill(stick, m);
+
+      // Immediately surface clear drift even before stick rotation is started
+      if (prevRestVerdict !== m.restVerdict) {
+        evaluateStickOverall(stick);
       }
     }
   }
@@ -1792,7 +1938,7 @@ function updateStickPhaseStateMachine(stick, x, y, dist, angle, now) {
     if (!m.moveStartTime) m.moveStartTime = now;
     if (m.phase === 'IDLE') {
       m.phase = 'TESTING';
-      if (badgeEl && !m.completed) {
+      if (badgeEl && !m.completed && m.restVerdict !== 'FAIL') {
         badgeEl.className = 'stick-verdict-badge badge-testing';
         badgeEl.textContent = t('verdictTesting') || 'EN PRUEBA';
       }
@@ -1800,33 +1946,12 @@ function updateStickPhaseStateMachine(stick, x, y, dist, angle, now) {
     }
 
     // Register into overlapping directional zones with generous ±28° tolerance (56° cone, 11° overlap)
-    // Ensures all 8 directions are realistically reachable with zero invisible gaps
     for (let i = 0; i < 8; i++) {
       let diff = Math.abs(angle - dirAngles[i]);
       if (diff > 180) diff = 360 - diff;
       if (diff <= 28) {
         m.zones[i] = Math.max(m.zones[i] || 0, dist);
       }
-    }
-
-    // Movement Stability & Dropout Analysis (Movement Drift)
-    if (dist >= 0.25) {
-      if (m.prevMovePos && m.prevMovePos.time > 0) {
-        const dx = x - m.prevMovePos.x;
-        const dy = y - m.prevMovePos.y;
-        const step = Math.sqrt(dx * dx + dy * dy);
-        const dt = now - m.prevMovePos.time;
-
-        // Potentiometer wiper dropout (collapsing abruptly to center from edge and jumping back)
-        if (m.prevMovePos.dist >= 0.65 && dist < 0.18) {
-          m.moveDropouts++;
-        }
-        // Unusually huge coordinate jump in single frame (< 40ms) without human progression
-        if (step > 0.75 && dt < 40) {
-          m.moveGlitches++;
-        }
-      }
-      m.prevMovePos = { x, y, dist, time: now };
     }
   }
 
@@ -1855,14 +1980,11 @@ function updateStickPhaseStateMachine(stick, x, y, dist, angle, now) {
   }
 
   // Diagnostic completion evaluation:
-  // - Never auto-complete prematurely at 7/8 while technician is moving (allow reaching 8/8)
-  // - Complete when all 8 reached and released to center (dist <= 0.30)
-  // - OR if >= 6 directions reached and released to center (dist <= 0.25) for > 1.4s
-  // - OR fallback timeout after 8s of moving once released to center
+  // Handles both normal sticks (released <= 0.28) AND heavily drifting sticks (stationary at drifted rest >= 35 frames)
   if (m.hasMoved && !m.completed) {
     const moveElapsed = now - m.moveStartTime;
-    const released = (dist <= 0.28);
-    const settledInCenter = (dist <= 0.22 && (now - m.lastActiveMoveTime >= 1400));
+    const released = (dist <= 0.28) || (m.stationaryFrames >= 35);
+    const settledInCenter = ((dist <= 0.22 || m.stationaryFrames >= 40) && (now - m.lastActiveMoveTime >= 1400));
     const allReached = (reachedCount === 8 && released);
     const partialSettled = (reachedCount >= 6 && settledInCenter);
     const timeoutSettled = (moveElapsed >= 8000 && released);
@@ -1871,9 +1993,7 @@ function updateStickPhaseStateMachine(stick, x, y, dist, angle, now) {
       finishStickDiagnostic(stick);
     }
   } else if (m.completed) {
-    // If technician continues moving stick after completion, keep updating verdict and UI
     const visitedRanges = m.zones.filter(d => d >= BENCHMARKS.STICK.RANGE_REVIEW);
-    const avgRange = visitedRanges.length > 0 ? (visitedRanges.reduce((a, b) => a + b, 0) / visitedRanges.length) : 0;
     const maxRange = Math.max(...m.zones);
     m.range = parseFloat(maxRange.toFixed(3));
     m.circularity = Math.round((reachedCount / 8) * 100);
@@ -1888,6 +2008,11 @@ function resetStickDiagnostics(stick) {
   m.completed = false;
   m.verdict = 'PENDING';
   m.silentRestSamples = [];
+  m.waveBuffer = [];
+  m.prevRaw = null;
+  m.stationaryFrames = 0;
+  m.lastDropTime = 0;
+  m.peakToPeak = 0;
   m.restVerdict = null;
   m.drift = null;
   m.jitter = null;
@@ -1928,6 +2053,7 @@ function resetStickDiagnostics(stick) {
     badgeEl.className = 'stick-verdict-badge badge-pending';
     badgeEl.textContent = t('verdictPending');
   }
+  updateStickDriftPill(stick, m);
 }
 
 function evaluateStickOverall(stick) {
@@ -1938,6 +2064,31 @@ function evaluateStickOverall(stick) {
   const resultVal  = isLeft ? dom.phaseLResultVal  : dom.phaseRResultVal;
 
   if (!m.completed) {
+    // Immediate Drift Alert: if clear resting drift or phantom oscillation is detected,
+    // surface it immediately even before the technician rotates the stick!
+    if (m.restVerdict === 'FAIL') {
+      m.verdict = 'FAIL';
+      if (badgeEl) {
+        badgeEl.className = 'stick-verdict-badge badge-fail';
+        badgeEl.textContent = t('verdictFail');
+      }
+      if (resultItem) resultItem.className = 'stick-phase-item phase-fail';
+      if (resultVal)  resultVal.textContent = t('verdictFail');
+      updateOverallVerdict();
+      return;
+    }
+    if (m.restVerdict === 'REVIEW' && m.phase === 'IDLE') {
+      m.verdict = 'REVIEW';
+      if (badgeEl) {
+        badgeEl.className = 'stick-verdict-badge badge-review';
+        badgeEl.textContent = t('verdictReview');
+      }
+      if (resultItem) resultItem.className = 'stick-phase-item phase-review';
+      if (resultVal)  resultVal.textContent = t('verdictReview');
+      updateOverallVerdict();
+      return;
+    }
+
     if (m.phase !== 'IDLE') {
       m.verdict = 'TESTING';
       if (badgeEl) {
@@ -2293,9 +2444,11 @@ function drawLargeStick(canvas, rawX, rawY, isLeft, history = []) {
   const stickKey = isLeft ? 'l' : 'r';
   const stickData = state.stickMetrics[stickKey] || {};
   const zones = stickData.zones || [];
-  const zoneMask = zones.map(v => (v >= BENCHMARKS.STICK.RANGE_PASS ? 2 : (v >= BENCHMARKS.STICK.RANGE_REVIEW ? 1 : 0))).join('');
+  const zoomOn = !!state.centerZoom;
+  const restV = stickData.restVerdict || 'NONE';
+  const zoneMask = zones.map(v => (v >= BENCHMARKS.STICK.RANGE_PASS ? 2 : (v >= BENCHMARKS.STICK.RANGE_REVIEW ? 1 : 0))).join('') + '|' + zoomOn + '|' + restV;
 
-  // Performance optimization: skip redundant canvas clear & repaint when stick & zones are static
+  // Performance optimization: skip redundant canvas clear & repaint when stick, zoom & zones are static
   if (
     canvas._lastX === rawX &&
     canvas._lastY === rawY &&
@@ -2316,24 +2469,124 @@ function drawLargeStick(canvas, rawX, rawY, isLeft, history = []) {
   const h = canvas.height;
   const cx = w / 2;
   const cy = h / 2;
-
-  // Reference 1.0 circle radius: 0.63 of canvas half-width.
-  // Leaves ample margin for over-travel raw coordinates (1.05 - 1.18)
-  // and outer 8-directional compass target indicators.
-  const r = (w / 2) * 0.63;
+  const r = (w / 2) * 0.64;
 
   ctx.clearRect(0, 0, w, h);
 
-  // Background Dial Container
+  // ── 5× MICRO-CENTER DRIFT ZOOM MODE ─────────────────────────
+  if (zoomOn) {
+    const zoomScale = 5.0; // 0.20 raw radius fills the full 1.0 dial
+    const dialR = r * 1.18;
+
+    // Obsidian precision lens background
+    ctx.beginPath();
+    ctx.arc(cx, cy, dialR, 0, Math.PI * 2);
+    ctx.fillStyle = '#0c0c0f';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = restV === 'FAIL' ? 'rgba(255, 69, 58, 0.55)' : (restV === 'REVIEW' ? 'rgba(255, 214, 10, 0.45)' : 'rgba(10, 132, 255, 0.45)');
+    ctx.stroke();
+
+    // Precision concentric drift calibration rings: 0.02, 0.05, 0.08 (PASS), 0.14 (FAIL), 0.20
+    const zoomRings = [
+      { v: 0.02, color: 'rgba(255,255,255,0.06)', dash: [] },
+      { v: 0.05, color: 'rgba(255,255,255,0.10)', dash: [] },
+      { v: BENCHMARKS.STICK.DRIFT_PASS, color: 'rgba(48, 209, 88, 0.35)', dash: [4, 4] },
+      { v: BENCHMARKS.STICK.DRIFT_FAIL, color: 'rgba(255, 69, 58, 0.45)', dash: [4, 4] },
+      { v: 0.20, color: 'rgba(255,255,255,0.14)', dash: [] }
+    ];
+    zoomRings.forEach(ring => {
+      const rr = ring.v * zoomScale * r;
+      if (rr <= dialR) {
+        ctx.beginPath();
+        ctx.setLineDash(ring.dash);
+        ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+        ctx.strokeStyle = ring.color;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+      }
+    });
+    ctx.setLineDash([]);
+
+    // Ring labels
+    ctx.font = '600 9px ui-monospace, SFMono-Regular, monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(48, 209, 88, 0.75)';
+    ctx.fillText('0.08', cx + BENCHMARKS.STICK.DRIFT_PASS * zoomScale * r + 3, cy - 8);
+    ctx.fillStyle = 'rgba(255, 69, 58, 0.85)';
+    ctx.fillText('0.14', cx + BENCHMARKS.STICK.DRIFT_FAIL * zoomScale * r + 3, cy - 8);
+
+    // Crosshair
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - dialR + 6);
+    ctx.lineTo(cx, cy + dialR - 6);
+    ctx.moveTo(cx - dialR + 6, cy);
+    ctx.lineTo(cx + dialR - 6, cy);
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Recent resting drift cloud (shows exact micro-oscillation / jitter cluster!)
+    const cloud = stickData.silentRestSamples || [];
+    if (cloud.length > 0) {
+      const startIdx = Math.max(0, cloud.length - 80);
+      for (let i = startIdx; i < cloud.length; i++) {
+        const pt = cloud[i];
+        const px = cx + Math.max(-1.15, Math.min(1.15, pt.x * zoomScale)) * r;
+        const py = cy + Math.max(-1.15, Math.min(1.15, pt.y * zoomScale)) * r;
+        const alpha = 0.15 + 0.55 * ((i - startIdx) / Math.max(1, cloud.length - startIdx));
+        ctx.beginPath();
+        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = pt.dist > BENCHMARKS.STICK.DRIFT_FAIL
+          ? `rgba(255, 69, 58, ${alpha})`
+          : (pt.dist > BENCHMARKS.STICK.DRIFT_PASS ? `rgba(255, 214, 10, ${alpha})` : `rgba(10, 132, 255, ${alpha})`);
+        ctx.fill();
+      }
+    }
+
+    // Magnified Live Vector & Puck (clamped cleanly inside lens)
+    const rawDist = Math.hypot(rawX, rawY);
+    const clampedZoomR = Math.min(rawDist * zoomScale, 1.15);
+    const angle = Math.atan2(rawY, rawX);
+    const posX = cx + Math.cos(angle) * clampedZoomR * r;
+    const posY = cy + Math.sin(angle) * clampedZoomR * r;
+    const puckColor = rawDist > BENCHMARKS.STICK.DRIFT_FAIL ? '#FF453A' : (rawDist > BENCHMARKS.STICK.DRIFT_PASS ? '#FFD60A' : '#0A84FF');
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(posX, posY);
+    ctx.strokeStyle = puckColor;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(posX, posY, 8, 0, Math.PI * 2);
+    ctx.fillStyle = puckColor;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(posX, posY, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+
+    // Subtle 5x badge inside top of lens
+    ctx.fillStyle = 'rgba(245, 245, 247, 0.65)';
+    ctx.font = '600 10px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('5× MICRO-CENTRO', cx, cy - dialR + 18);
+    return;
+  }
+
+  // ── STANDARD FULL-RANGE PRECISION DIAL ──────────────────────
   ctx.beginPath();
   ctx.arc(cx, cy, r * 1.18, 0, Math.PI * 2);
-  ctx.fillStyle = '#0f1017';
+  ctx.fillStyle = '#0c0c0f';
   ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = '#222338';
+  ctx.lineWidth = 1.25;
+  ctx.strokeStyle = restV === 'FAIL' ? 'rgba(255, 69, 58, 0.45)' : 'rgba(255, 255, 255, 0.08)';
   ctx.stroke();
 
-  // Grid Concentric Circles (25%, 50%, 75%)
+  // Concentric Grid (25%, 50%, 75%)
   [0.25, 0.50, 0.75].forEach(s => {
     ctx.beginPath();
     ctx.arc(cx, cy, r * s, 0, Math.PI * 2);
@@ -2345,25 +2598,33 @@ function drawLargeStick(canvas, rawX, rawY, isLeft, history = []) {
   // Solid 1.00 Standard Reference Ring
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.20)';
+  ctx.lineWidth = 1.25;
   ctx.stroke();
 
-  // Over-travel 1.15 Guide Ring (dashed, accommodates diagonal coordinates)
+  // Over-travel 1.15 Guide Ring (dashed)
   ctx.beginPath();
   ctx.setLineDash([3, 4]);
   ctx.arc(cx, cy, r * 1.15, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
   ctx.lineWidth = 1;
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Center Deadzone threshold ring (5% reference ring)
+  // Center Drift Tolerance Ring (0.08 safe / 0.14 fail)
   ctx.beginPath();
-  ctx.arc(cx, cy, r * 0.05, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(99, 102, 241, 0.35)';
+  ctx.arc(cx, cy, r * BENCHMARKS.STICK.DRIFT_PASS, 0, Math.PI * 2);
+  ctx.strokeStyle = restV === 'FAIL' ? 'rgba(255, 69, 58, 0.55)' : 'rgba(48, 209, 88, 0.28)';
   ctx.lineWidth = 1;
   ctx.stroke();
+
+  if (restV === 'FAIL' || restV === 'REVIEW') {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * BENCHMARKS.STICK.DRIFT_FAIL, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255, 69, 58, 0.40)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
 
   // Cartesian Crosshair Axes
   ctx.beginPath();
@@ -2371,17 +2632,13 @@ function drawLargeStick(canvas, rawX, rawY, isLeft, history = []) {
   ctx.lineTo(cx, cy + r * 1.12);
   ctx.moveTo(cx - r * 1.12, cy);
   ctx.lineTo(cx + r * 1.12, cy);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  // 8 Directional Zones Indicators around the perimeter
-  // 3 Distinct States:
-  // - GREEN: healthy full usable range (>= 0.72)
-  // - YELLOW: direction reached but reduced range (0.50 <= d < 0.72)
-  // - GRAY: unreached / dead direction (< 0.50)
+  // 8 Directional Zones Indicators (GREEN / YELLOW / GRAY)
   const dirLabels = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
-  const targetDist = (w / 2) * 0.83; // positioned cleanly outside the 1.15 guide ring
+  const targetDist = (w / 2) * 0.84;
 
   for (let i = 0; i < 8; i++) {
     const angleRad = (i * 45) * Math.PI / 180;
@@ -2389,61 +2646,52 @@ function drawLargeStick(canvas, rawX, rawY, isLeft, history = []) {
     const zy = cy + Math.sin(angleRad) * targetDist;
 
     const val = zones[i] || 0;
-    const isGreen  = (val >= BENCHMARKS.STICK.RANGE_PASS);   // >= 0.72
-    const isYellow = (!isGreen && val >= BENCHMARKS.STICK.RANGE_REVIEW); // 0.50 <= val < 0.72
+    const isGreen  = (val >= BENCHMARKS.STICK.RANGE_PASS);
+    const isYellow = (!isGreen && val >= BENCHMARKS.STICK.RANGE_REVIEW);
 
     ctx.beginPath();
     ctx.arc(zx, zy, 11, 0, Math.PI * 2);
 
     if (isGreen) {
-      // GREEN: healthy full useful direction
-      ctx.fillStyle = 'rgba(34, 197, 94, 0.22)';
+      ctx.fillStyle = 'rgba(48, 209, 88, 0.18)';
       ctx.fill();
-      ctx.strokeStyle = '#22c55e';
-      ctx.lineWidth = 2;
-      ctx.shadowColor = '#22c55e';
-      ctx.shadowBlur = 8;
+      ctx.strokeStyle = '#30D158';
+      ctx.lineWidth = 1.6;
       ctx.stroke();
-      ctx.shadowBlur = 0;
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 9px monospace';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 9.5px ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('✓', zx, zy);
     } else if (isYellow) {
-      // YELLOW: reached but slightly reduced range
-      ctx.fillStyle = 'rgba(234, 179, 8, 0.22)';
+      ctx.fillStyle = 'rgba(255, 214, 10, 0.16)';
       ctx.fill();
-      ctx.strokeStyle = '#eab308';
-      ctx.lineWidth = 1.8;
-      ctx.shadowColor = '#eab308';
-      ctx.shadowBlur = 6;
+      ctx.strokeStyle = '#FFD60A';
+      ctx.lineWidth = 1.5;
       ctx.stroke();
-      ctx.shadowBlur = 0;
 
-      ctx.fillStyle = '#fef08a';
-      ctx.font = 'bold 8.5px sans-serif';
+      ctx.fillStyle = '#FFE566';
+      ctx.font = '600 8.5px -apple-system, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(dirLabels[i], zx, zy);
     } else {
-      // GRAY: unreached direction
-      ctx.fillStyle = 'rgba(22, 23, 34, 0.85)';
+      ctx.fillStyle = 'rgba(24, 24, 28, 0.90)';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.40)';
-      ctx.font = 'bold 8px sans-serif';
+      ctx.fillStyle = 'rgba(245, 245, 247, 0.38)';
+      ctx.font = '600 8px -apple-system, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(dirLabels[i], zx, zy);
     }
   }
 
-  // Trace Trajectory history (soft cyan/indigo path)
+  // Trace Trajectory History (clean Apple blue line)
   if (history && history.length > 1) {
     ctx.beginPath();
     for (let i = 0; i < history.length; i++) {
@@ -2452,35 +2700,130 @@ function drawLargeStick(canvas, rawX, rawY, isLeft, history = []) {
       if (i === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     }
-    ctx.strokeStyle = 'rgba(99, 102, 241, 0.28)';
+    ctx.strokeStyle = 'rgba(10, 132, 255, 0.32)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
   }
 
-  // Live Position Vector line (Cyan)
+  // Live Position Vector & Puck
   const posX = cx + rawX * r;
   const posY = cy + rawY * r;
+  const liveDist = Math.hypot(rawX, rawY);
+  const isDriftingAlert = (restV === 'FAIL' && liveDist > BENCHMARKS.STICK.DRIFT_PASS && liveDist < 0.90);
+  const puckColor = isDriftingAlert ? '#FF453A' : '#0A84FF';
 
   ctx.beginPath();
   ctx.moveTo(cx, cy);
   ctx.lineTo(posX, posY);
-  ctx.strokeStyle = 'rgba(0, 229, 255, 0.65)';
+  ctx.strokeStyle = isDriftingAlert ? 'rgba(255, 69, 58, 0.75)' : 'rgba(10, 132, 255, 0.70)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Current Position Puck: vibrant bright cyan with glow and crisp white center
   ctx.beginPath();
-  ctx.arc(posX, posY, 8.5, 0, Math.PI * 2);
-  ctx.fillStyle = '#00e5ff';
-  ctx.shadowColor = '#00e5ff';
-  ctx.shadowBlur = 10;
+  ctx.arc(posX, posY, 8, 0, Math.PI * 2);
+  ctx.fillStyle = puckColor;
   ctx.fill();
-  ctx.shadowBlur = 0;
 
   ctx.beginPath();
-  ctx.arc(posX, posY, 3.5, 0, Math.PI * 2);
-  ctx.fillStyle = '#ffffff';
+  ctx.arc(posX, posY, 3, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFFFFF';
   ctx.fill();
+}
+
+// ─────────────────────────────────────────────────────────────
+// 12B. LIVE X/Y DRIFT OSCILLOSCOPE (REAL-TIME WAVEFORM SPARKLINE)
+// ─────────────────────────────────────────────────────────────
+function drawDriftOscilloscope(canvas, m, liveX, liveY) {
+  if (!canvas || !m) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  const midY = h / 2;
+  const buf = m.waveBuffer || [];
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Subtle safe corridor band (±0.08 around center)
+  const scaleY = (h * 0.44);
+  const safeHalfH = Math.min(midY - 2, BENCHMARKS.STICK.DRIFT_PASS * scaleY * 2.2);
+  ctx.fillStyle = m.restVerdict === 'FAIL' ? 'rgba(255, 69, 58, 0.08)' : 'rgba(48, 209, 88, 0.06)';
+  ctx.fillRect(0, midY - safeHalfH, w, safeHalfH * 2);
+
+  // Center zero line
+  ctx.beginPath();
+  ctx.moveTo(0, midY);
+  ctx.lineTo(w, midY);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  if (buf.length < 2) return;
+
+  // Dynamic Y zoom: magnify small drift waves (2.2x) when stick is near rest so micro-drift is super visible!
+  let maxAbs = 0.15;
+  for (let i = 0; i < buf.length; i++) {
+    const ax = Math.abs(buf[i].x);
+    const ay = Math.abs(buf[i].y);
+    if (ax > maxAbs) maxAbs = ax;
+    if (ay > maxAbs) maxAbs = ay;
+  }
+  const amp = maxAbs <= 0.30 ? 2.2 : 1.0;
+
+  const drawWave = (axisKey, color) => {
+    ctx.beginPath();
+    const stepX = w / Math.max(1, 119);
+    const offset = Math.max(0, 120 - buf.length);
+    for (let i = 0; i < buf.length; i++) {
+      const px = (offset + i) * stepX;
+      const val = Math.max(-1, Math.min(1, buf[i][axisKey] * amp));
+      const py = midY - val * scaleY;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  };
+
+  drawWave('x', m.restVerdict === 'FAIL' ? '#FF453A' : '#0A84FF');
+  drawWave('y', m.restVerdict === 'FAIL' ? '#FF9F0A' : '#30D158');
+}
+
+// ─────────────────────────────────────────────────────────────
+// 12C. DUAL-RUMBLE HAPTIC MOTOR TEST
+// ─────────────────────────────────────────────────────────────
+function triggerRumbleTest() {
+  const gps = navigator.getGamepads ? navigator.getGamepads() : [];
+  const gp = state.activeGpIndex !== null ? gps[state.activeGpIndex] : null;
+  if (!gp) return;
+
+  const act = gp.vibrationActuator || (gp.hapticActuators && gp.hapticActuators[0]);
+  if (!act || typeof act.playEffect !== 'function') {
+    if (dom.btnRumbleTest) {
+      const prev = dom.btnRumbleTest.textContent;
+      dom.btnRumbleTest.textContent = 'N/A';
+      setTimeout(() => { dom.btnRumbleTest.textContent = prev; }, 1200);
+    }
+    return;
+  }
+
+  if (dom.btnRumbleTest) dom.btnRumbleTest.classList.add('active');
+  // Pulse Left (Heavy) then Right (Light)
+  act.playEffect('dual-rumble', {
+    startDelay: 0,
+    duration: 320,
+    weakMagnitude: 0.0,
+    strongMagnitude: 0.85
+  }).then(() => {
+    return act.playEffect('dual-rumble', {
+      startDelay: 80,
+      duration: 320,
+      weakMagnitude: 0.85,
+      strongMagnitude: 0.0
+    });
+  }).catch(() => {}).finally(() => {
+    if (dom.btnRumbleTest) dom.btnRumbleTest.classList.remove('active');
+  });
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -3431,14 +3774,20 @@ function initEventListeners() {
     });
   }
 
-  // Toggle Technical Details Drawer
+  // Toggle Technical Details & Advanced Diagnostics Drawer (Circularity, WebHID, Raw)
   if (dom.btnToggleDetails) {
     dom.btnToggleDetails.addEventListener('click', () => {
       state.rawAccordionOpen = !state.rawAccordionOpen;
       if (dom.rawDiagCard) {
         dom.rawDiagCard.style.display = state.rawAccordionOpen ? 'flex' : 'none';
       }
+      if (dom.advDiagCard) {
+        dom.advDiagCard.style.display = state.rawAccordionOpen ? 'flex' : 'none';
+      }
       dom.btnToggleDetails.classList.toggle('active', state.rawAccordionOpen);
+      if (state.rawAccordionOpen && dom.advDiagCard) {
+        dom.advDiagCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     });
   }
 
@@ -3448,17 +3797,46 @@ function initEventListeners() {
       if (dom.rawDiagCard) {
         dom.rawDiagCard.style.display = 'none';
       }
+      if (dom.advDiagCard) {
+        dom.advDiagCard.style.display = 'none';
+      }
       if (dom.btnToggleDetails) {
         dom.btnToggleDetails.classList.remove('active');
       }
     });
   }
 
-  // Micro-Center Zoom button
+  // Toggle Batch Productivity Bar on demand (keeps main bench uncluttered)
+  if (dom.btnToggleBatchBar) {
+    dom.btnToggleBatchBar.addEventListener('click', () => {
+      state.batchBarOpen = !state.batchBarOpen;
+      if (dom.batchProdBar) {
+        dom.batchProdBar.style.display = state.batchBarOpen ? 'flex' : 'none';
+      }
+      dom.btnToggleBatchBar.classList.toggle('active', state.batchBarOpen);
+    });
+  }
+
+  // Dual-Rumble Haptic Motor Test button
+  if (dom.btnRumbleTest) {
+    dom.btnRumbleTest.addEventListener('click', triggerRumbleTest);
+  }
+
+  // Micro-Center 5x Zoom button (forces immediate canvas redraw)
   if (dom.stickZoomBtn) {
     dom.stickZoomBtn.addEventListener('click', () => {
       state.centerZoom = !state.centerZoom;
       dom.stickZoomBtn.classList.toggle('active', state.centerZoom);
+      if (dom.stickLCanvas) {
+        dom.stickLCanvas._forceRedraw = true;
+        const c = state._prevStickCoords || { lx: 0, ly: 0 };
+        drawLargeStick(dom.stickLCanvas, c.lx || 0, c.ly || 0, true, state.stickHistoryL);
+      }
+      if (dom.stickRCanvas) {
+        dom.stickRCanvas._forceRedraw = true;
+        const c = state._prevStickCoords || { rx: 0, ry: 0 };
+        drawLargeStick(dom.stickRCanvas, c.rx || 0, c.ry || 0, false, state.stickHistoryR);
+      }
     });
   }
 
