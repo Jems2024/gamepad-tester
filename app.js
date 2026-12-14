@@ -935,8 +935,6 @@ const dom = {
   stickClearTraceBtn:  document.getElementById('stick-clear-trace-btn'),
   stickLCanvas:        document.getElementById('stick-l-canvas'),
   stickRCanvas:        document.getElementById('stick-r-canvas'),
-  stickLOscCanvas:     document.getElementById('stick-l-osc-canvas'),
-  stickROscCanvas:     document.getElementById('stick-r-osc-canvas'),
   stickLDriftPill:     document.getElementById('stick-l-drift-pill'),
   stickRDriftPill:     document.getElementById('stick-r-drift-pill'),
   stickLStatusDot:     document.getElementById('stick-l-status-dot'),
@@ -1611,11 +1609,9 @@ function processStickData(axes, now) {
   updateStickPhaseStateMachine('l', lx, ly, lDist, lAngle, now);
   updateStickPhaseStateMachine('r', rx, ry, rDist, rAngle, now);
 
-  // Draw Canvases (Main Dial + Live X/Y Drift Oscilloscope)
+  // Draw Canvases
   drawLargeStick(dom.stickLCanvas, lx, ly, true, state.stickHistoryL);
   drawLargeStick(dom.stickRCanvas, rx, ry, false, state.stickHistoryR);
-  drawDriftOscilloscope(dom.stickLOscCanvas, state.stickMetrics.l, lx, ly);
-  drawDriftOscilloscope(dom.stickROscCanvas, state.stickMetrics.r, rx, ry);
 
   // Subtle live polling rate readout in controller chip (throttled to ~2Hz)
   if (dom.chipPollHz && (!state._lastHzUiTime || (now - state._lastHzUiTime) > 500)) {
@@ -1803,11 +1799,7 @@ function updateStickPhaseStateMachine(stick, x, y, dist, angle, now) {
   const moveVal    = isLeft ? dom.phaseLMoveVal    : dom.phaseRMoveVal;
   const badgeEl    = isLeft ? dom.stickLVerdict    : dom.stickRVerdict;
 
-  // 0. Live Oscilloscope Ring Buffer (~2s at 60Hz) & Velocity / Wiper Dropout Tracker
-  if (!m.waveBuffer) m.waveBuffer = [];
-  m.waveBuffer.push({ x, y, dist });
-  if (m.waveBuffer.length > 120) m.waveBuffer.shift();
-
+  // 0. Velocity & Wiper Dropout Tracker
   let vel = 0;
   let dt = 16;
   if (m.prevRaw && m.prevRaw.time > 0) {
@@ -2008,7 +2000,6 @@ function resetStickDiagnostics(stick) {
   m.completed = false;
   m.verdict = 'PENDING';
   m.silentRestSamples = [];
-  m.waveBuffer = [];
   m.prevRaw = null;
   m.stationaryFrames = 0;
   m.lastDropTime = 0;
@@ -2731,66 +2722,7 @@ function drawLargeStick(canvas, rawX, rawY, isLeft, history = []) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// 12B. LIVE X/Y DRIFT OSCILLOSCOPE (REAL-TIME WAVEFORM SPARKLINE)
-// ─────────────────────────────────────────────────────────────
-function drawDriftOscilloscope(canvas, m, liveX, liveY) {
-  if (!canvas || !m) return;
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width;
-  const h = canvas.height;
-  const midY = h / 2;
-  const buf = m.waveBuffer || [];
-
-  ctx.clearRect(0, 0, w, h);
-
-  // Subtle safe corridor band (±0.08 around center)
-  const scaleY = (h * 0.44);
-  const safeHalfH = Math.min(midY - 2, BENCHMARKS.STICK.DRIFT_PASS * scaleY * 2.2);
-  ctx.fillStyle = m.restVerdict === 'FAIL' ? 'rgba(255, 69, 58, 0.08)' : 'rgba(48, 209, 88, 0.06)';
-  ctx.fillRect(0, midY - safeHalfH, w, safeHalfH * 2);
-
-  // Center zero line
-  ctx.beginPath();
-  ctx.moveTo(0, midY);
-  ctx.lineTo(w, midY);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  if (buf.length < 2) return;
-
-  // Dynamic Y zoom: magnify small drift waves (2.2x) when stick is near rest so micro-drift is super visible!
-  let maxAbs = 0.15;
-  for (let i = 0; i < buf.length; i++) {
-    const ax = Math.abs(buf[i].x);
-    const ay = Math.abs(buf[i].y);
-    if (ax > maxAbs) maxAbs = ax;
-    if (ay > maxAbs) maxAbs = ay;
-  }
-  const amp = maxAbs <= 0.30 ? 2.2 : 1.0;
-
-  const drawWave = (axisKey, color) => {
-    ctx.beginPath();
-    const stepX = w / Math.max(1, 119);
-    const offset = Math.max(0, 120 - buf.length);
-    for (let i = 0; i < buf.length; i++) {
-      const px = (offset + i) * stepX;
-      const val = Math.max(-1, Math.min(1, buf[i][axisKey] * amp));
-      const py = midY - val * scaleY;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-  };
-
-  drawWave('x', m.restVerdict === 'FAIL' ? '#FF453A' : '#0A84FF');
-  drawWave('y', m.restVerdict === 'FAIL' ? '#FF9F0A' : '#30D158');
-}
-
-// ─────────────────────────────────────────────────────────────
-// 12C. DUAL-RUMBLE HAPTIC MOTOR TEST
+// 12B. DUAL-RUMBLE HAPTIC MOTOR TEST
 // ─────────────────────────────────────────────────────────────
 function triggerRumbleTest() {
   const gps = navigator.getGamepads ? navigator.getGamepads() : [];
