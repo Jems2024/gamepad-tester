@@ -652,10 +652,12 @@ header h1 {
   text-transform: uppercase;
 }
 .phase-val {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 800;
   color: var(--text);
   margin-top: 1px;
+  text-align: center;
+  line-height: 1.15;
 }
 .stick-phase-item.phase-active .phase-val {
   color: var(--cyan);

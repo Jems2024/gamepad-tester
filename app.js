@@ -15,6 +15,36 @@
 'use strict';
 
 // ─────────────────────────────────────────────────────────────
+// 0. CONFIGURACIÓN DE TOLERANCIA DE DRIFT (MANDOS DE SEGUNDA MANO)
+// Ajusta estos valores fácilmente según el criterio comercial:
+// ─────────────────────────────────────────────────────────────
+const DRIFT_CONFIG = {
+  // 1. Stick suelto (reposo): zona de tolerancia radial (0.00 a 1.00)
+  PERFECT_DEADZONE:     0.05,  // <= 0.05: "Perfecto" (Verde)
+  VALID_DEADZONE:       0.12,  // 0.051 a 0.12: "Válido (drift leve)" (Amarillo, jugable)
+                               // > 0.12: "Necesita reparación" (Rojo, el cursor se mueve solo)
+
+  // 2. Estabilidad en reposo (ruido / oscilación sin tocar el stick)
+  PERFECT_JITTER_MAX:   0.018, // <= 0.018 RMS: "Perfecto"
+  VALID_JITTER_MAX:     0.042, // <= 0.042 RMS: "Válido"
+  PERFECT_PEAK_TO_PEAK: 0.045, // < 0.045 amplitud máx en reposo: "Perfecto"
+  REPAIR_PEAK_TO_PEAK:  0.110, // >= 0.110 oscilación/deriva sola en reposo: "Necesita reparación"
+
+  // 3. Captura limpia en reposo (evita falsos positivos al soltar el stick)
+  REST_SETTLE_DELAY_MS: 220,   // Espera tras soltar el stick antes de muestrear reposo
+  REST_MAX_VELOCITY:    0.030, // Velocidad máx por frame para considerar el stick suelto
+  MIN_REST_SAMPLES:     25,    // Muestras mínimas para evaluar reposo
+
+  // 4. Al mover el stick: detección de saltos erráticos o ida a extremos sin control
+  ERRATIC_JUMP_STEP:    0.50,  // Salto brusco >= 0.50 en < 35ms (movimiento errático)
+  EXTREME_SNAP_STEP:    0.62,  // Latigazo súbito >= 0.62 directo al extremo (>= 0.96) sin control
+  VALID_MAX_GLITCHES:   2,     // Hasta 2 micro-saltos puntuales -> sigue siendo "Válido"
+  REPAIR_MIN_GLITCHES:  3,     // >= 3 saltos erráticos -> "Necesita reparación"
+  REPAIR_MIN_DROPOUTS:  2,     // >= 2 caídas bruscas de pista -> "Necesita reparación"
+  REPAIR_MIN_EXTREMES:  2      // >= 2 idas bruscas al extremo sin control -> "Necesita reparación"
+};
+
+// ─────────────────────────────────────────────────────────────
 // 1. MULTILINGUAL DICTIONARY (i18n)
 // ─────────────────────────────────────────────────────────────
 const TRANSLATIONS = {
@@ -126,6 +156,9 @@ const TRANSLATIONS = {
     stickOk: "✓ Correcto",
     stickReview: "⚠ Revisión",
     stickBad: "✕ Defectuoso",
+    stickPerfect: "Perfecto",
+    stickValid: "Válido (drift leve)",
+    stickRepair: "Necesita reparación",
     triggerOk: "✓ Progresivo",
     triggerRestFail: "✕ Fallo Reposo",
     triggerRangeFail: "⚠ Recorrido incompleto",
@@ -239,6 +272,9 @@ const TRANSLATIONS = {
     stickOk: "✓ Passed",
     stickReview: "⚠ Review",
     stickBad: "✕ Bad",
+    stickPerfect: "Perfect",
+    stickValid: "Valid (mild drift)",
+    stickRepair: "Needs repair",
     triggerOk: "✓ Progressive",
     triggerRestFail: "✕ Rest Drift",
     triggerRangeFail: "⚠ Incomplete Travel",
@@ -352,6 +388,9 @@ const TRANSLATIONS = {
     stickOk: "✓ Corretto",
     stickReview: "⚠ Revisione",
     stickBad: "✕ Difettoso",
+    stickPerfect: "Perfetto",
+    stickValid: "Valido (lieve drift)",
+    stickRepair: "Da riparare",
     triggerOk: "✓ Progressivo",
     triggerRestFail: "✕ Errore Riposo",
     triggerRangeFail: "⚠ Corsa Incompleta",
@@ -465,6 +504,9 @@ const TRANSLATIONS = {
     stickOk: "✓ Conforme",
     stickReview: "⚠ Révision",
     stickBad: "✕ Défectueux",
+    stickPerfect: "Parfait",
+    stickValid: "Valide (léger drift)",
+    stickRepair: "Réparation requise",
     triggerOk: "✓ Progressif",
     triggerRestFail: "✕ Échec Repos",
     triggerRangeFail: "⚠ Course Incomplète",
@@ -578,6 +620,9 @@ const TRANSLATIONS = {
     stickOk: "✓ In Ordnung",
     stickReview: "⚠ Prüfung",
     stickBad: "✕ Defekt",
+    stickPerfect: "Perfekt",
+    stickValid: "Gültig (leichter Drift)",
+    stickRepair: "Reparatur nötig",
     triggerOk: "✓ Progressiv",
     triggerRestFail: "✕ Ruhe-Fehler",
     triggerRangeFail: "⚠ Unvollständig",
@@ -608,6 +653,13 @@ function escapeHtml(s) {
 function t(key) {
   const dict = TRANSLATIONS[currentLang] || TRANSLATIONS['es'];
   return dict[key] || TRANSLATIONS['es'][key] || key;
+}
+
+function getStickVerdictLabel(verdict) {
+  if (verdict === 'PASS') return t('stickPerfect');
+  if (verdict === 'REVIEW') return t('stickValid');
+  if (verdict === 'FAIL') return t('stickRepair');
+  return t('verdictPending');
 }
 
 function setLanguage(lang) {
@@ -669,14 +721,14 @@ function initLanguage() {
 // ─────────────────────────────────────────────────────────────
 const BENCHMARKS = {
   STICK: {
-    // USED / SECOND-HAND CONTROLLER TOLERANCES
-    // 1. Center / Resting Drift (sustained 90th percentile radial distance when untouched)
-    DRIFT_PASS:        0.080, // <= 0.080 sustained radial offset = PASS (small deviations like 0.01-0.05 are completely normal)
-    DRIFT_REVIEW:      0.140, // 0.081–0.140 sustained = REVIEW
-    DRIFT_FAIL:        0.140, // > 0.140 sustained significant drift = FAIL
-    
+    // USED / SECOND-HAND CONTROLLER TOLERANCES (linked directly to DRIFT_CONFIG)
+    // 1. Center / Resting Drift (sustained radial distance when untouched)
+    DRIFT_PASS:        DRIFT_CONFIG.PERFECT_DEADZONE,
+    DRIFT_REVIEW:      DRIFT_CONFIG.VALID_DEADZONE,
+    DRIFT_FAIL:        DRIFT_CONFIG.VALID_DEADZONE,
+
     // 2. Resting noise / jitter
-    JITTER_PASS:       0.035, // <= 0.035 noise std dev = PASS, > 0.035 = REVIEW
+    JITTER_PASS:       DRIFT_CONFIG.PERFECT_JITTER_MAX,
     
     // 3. Directional Range (8 main compass sectors: GREEN >= 0.72, YELLOW >= 0.50, GRAY < 0.50)
     RANGE_PASS:        0.72,  // Reaching >= 0.72 = Healthy full usable range (GREEN)
@@ -1078,6 +1130,13 @@ let state = {
       zones: new Array(8).fill(0),
       moveGlitches: 0,
       moveDropouts: 0,
+      extremeSnaps: 0,
+      lastMotionTime: 0,
+      silentRestSamples: [],
+      stationaryFrames: 0,
+      lastDropTime: 0,
+      peakToPeak: 0,
+      prevRaw: null,
       moveVerdict: null,
       coverage: 0, 
       circularity: null, 
@@ -1105,6 +1164,13 @@ let state = {
       zones: new Array(8).fill(0),
       moveGlitches: 0,
       moveDropouts: 0,
+      extremeSnaps: 0,
+      lastMotionTime: 0,
+      silentRestSamples: [],
+      stationaryFrames: 0,
+      lastDropTime: 0,
+      peakToPeak: 0,
+      prevRaw: null,
       moveVerdict: null,
       coverage: 0, 
       circularity: null, 
@@ -1694,27 +1760,31 @@ function finishStickDiagnostic(stick) {
   m.circularity = Math.round((reachedCount / 8) * 100);
 
   // Evaluate Movement Quality according to SECOND-HAND CONTROLLER QC philosophy:
+  // Playable movement (green/yellow) is PASS/REVIEW; erratic jumps, dropouts, or uncontrolled extreme snaps = FAIL
   let moveVerdict = 'PASS';
-  if (greenCount === 8 && m.moveDropouts < 3 && m.moveGlitches < 3) {
-    moveVerdict = 'PASS';
-  } else if (greenCount >= 7) {
-    if (m.moveDropouts >= 2 || m.moveGlitches >= 2) {
-      moveVerdict = 'REVIEW';
-    } else {
-      moveVerdict = 'PASS'; // 7 healthy + 1 slightly reduced is acceptable commercial PASS
-    }
-  } else if (greenCount === 6) {
-    moveVerdict = 'REVIEW';
-  } else if (reachedCount <= 4 || deadDirections >= 3 || m.moveDropouts >= 3 || m.moveGlitches >= 4) {
+  if (
+    m.extremeSnaps >= DRIFT_CONFIG.REPAIR_MIN_EXTREMES ||
+    m.moveGlitches >= DRIFT_CONFIG.REPAIR_MIN_GLITCHES ||
+    m.moveDropouts >= DRIFT_CONFIG.REPAIR_MIN_DROPOUTS ||
+    reachedCount <= 4 ||
+    deadDirections >= 3 ||
+    (visitedRanges.length > 0 && avgRange < 0.52)
+  ) {
     moveVerdict = 'FAIL';
+  } else if (greenCount >= 7 && m.moveGlitches === 0 && m.moveDropouts === 0 && m.extremeSnaps === 0) {
+    moveVerdict = 'PASS';
+  } else if (greenCount >= 5 || (reachedCount >= 6 && avgRange >= 0.58)) {
+    moveVerdict = 'REVIEW';
   } else {
-    moveVerdict = (avgRange >= 0.65) ? 'REVIEW' : 'FAIL';
+    moveVerdict = 'FAIL';
   }
 
   m.moveVerdict = moveVerdict;
-  m.tests.coverage = (reachedCount >= 7) ? 'PASS' : (reachedCount === 6 ? 'REVIEW' : 'FAIL');
-  m.tests.range = (avgRange >= BENCHMARKS.STICK.RANGE_PASS) ? 'PASS' : (avgRange >= BENCHMARKS.STICK.RANGE_REVIEW ? 'REVIEW' : 'FAIL');
-  m.tests.smoothness = (m.moveGlitches < 2 && m.moveDropouts < 2) ? 'PASS' : (moveVerdict === 'FAIL' ? 'FAIL' : 'REVIEW');
+  m.tests.coverage = (reachedCount >= 7) ? 'PASS' : (reachedCount >= 5 ? 'REVIEW' : 'FAIL');
+  m.tests.range = (avgRange >= BENCHMARKS.STICK.RANGE_PASS) ? 'PASS' : (avgRange >= 0.52 ? 'REVIEW' : 'FAIL');
+  m.tests.smoothness = (m.moveGlitches === 0 && m.moveDropouts === 0 && m.extremeSnaps === 0)
+    ? 'PASS'
+    : (moveVerdict === 'FAIL' ? 'FAIL' : 'REVIEW');
 
   // Commercial Stick Verdict = Derived from Background Resting Drift & Movement Quality
   // Return-to-center data is technical telemetry only and NEVER affects PASS / REVIEW / FAIL
@@ -1741,26 +1811,26 @@ function finishStickDiagnostic(stick) {
     moveVal.textContent = (greenCount === 8) ? '8/8 ✓' : (reachedCount === 8 ? '8/8' : `${reachedCount}/8`);
   }
 
+  const label = getStickVerdictLabel(m.verdict);
   if (resultItem) {
     resultItem.className = `stick-phase-item phase-${m.verdict.toLowerCase()}`;
   }
   if (resultVal) {
-    resultVal.textContent = (m.verdict === 'PASS') ? t('verdictPass') : (m.verdict === 'REVIEW' ? t('verdictReview') : t('verdictFail'));
+    resultVal.textContent = label;
   }
 
   if (badgeEl) {
     if (m.verdict === 'PASS') {
       badgeEl.className = 'stick-verdict-badge badge-pass';
-      badgeEl.textContent = t('verdictPass');
     } else if (m.verdict === 'REVIEW') {
       badgeEl.className = 'stick-verdict-badge badge-review';
-      badgeEl.textContent = t('verdictReview');
     } else {
       badgeEl.className = 'stick-verdict-badge badge-fail';
-      badgeEl.textContent = t('verdictFail');
     }
+    badgeEl.textContent = label;
   }
 
+  updateStickDriftPill(stick, m);
   updateWorkflowProgress();
   updateOverallVerdict();
 }
@@ -1769,25 +1839,37 @@ function updateStickDriftPill(stick, m) {
   const pill = (stick === 'l') ? dom.stickLDriftPill : dom.stickRDriftPill;
   if (!pill) return;
 
+  // If erratic movement or extreme snaps already flagged repair needed, show immediately
+  if (m.moveVerdict === 'FAIL' && m.restVerdict !== 'FAIL') {
+    pill.className = 'drift-live-pill drift-pill-fail';
+    pill.textContent = `${t('stickRepair')} · ${m.drift !== null && m.drift !== undefined ? m.drift.toFixed(3) : '!'}`;
+    return;
+  }
+
   if (!m.restVerdict || m.drift === null || m.drift === undefined) {
     pill.className = 'drift-live-pill drift-pill-neutral';
     pill.textContent = t('driftMeasuring');
     return;
   }
 
+  // Combine rest + movement level cleanly for the live pill
+  const effectiveLevel = (m.restVerdict === 'FAIL' || m.moveVerdict === 'FAIL')
+    ? 'FAIL'
+    : ((m.restVerdict === 'REVIEW' || m.moveVerdict === 'REVIEW') ? 'REVIEW' : 'PASS');
+
   const dStr = m.drift.toFixed(3);
-  if (m.restVerdict === 'FAIL') {
+  if (effectiveLevel === 'FAIL') {
     pill.className = 'drift-live-pill drift-pill-fail';
-    const isJitterFail = (m.drift <= BENCHMARKS.STICK.DRIFT_FAIL && (m.peakToPeak >= 0.095 || m.jitter >= 0.038));
+    const isJitterFail = (m.drift <= DRIFT_CONFIG.VALID_DEADZONE && (m.peakToPeak >= DRIFT_CONFIG.REPAIR_PEAK_TO_PEAK || m.jitter > DRIFT_CONFIG.VALID_JITTER_MAX));
     pill.textContent = isJitterFail
-      ? `${t('driftUnstable')} · Δ${(m.peakToPeak || m.jitter).toFixed(3)}`
-      : `${t('driftDetected')} · ${dStr}`;
-  } else if (m.restVerdict === 'REVIEW') {
+      ? `${t('stickRepair')} · Δ${(m.peakToPeak || m.jitter).toFixed(3)}`
+      : `${t('stickRepair')} · ${dStr}`;
+  } else if (effectiveLevel === 'REVIEW') {
     pill.className = 'drift-live-pill drift-pill-review';
-    pill.textContent = `${t('driftMild')} · ${dStr}`;
+    pill.textContent = `${t('stickValid')} · ${dStr}`;
   } else {
     pill.className = 'drift-live-pill drift-pill-pass';
-    pill.textContent = `${t('driftStable')} · ${dStr}`;
+    pill.textContent = `${t('stickPerfect')} · ${dStr}`;
   }
 }
 
@@ -1799,53 +1881,82 @@ function updateStickPhaseStateMachine(stick, x, y, dist, angle, now) {
   const moveVal    = isLeft ? dom.phaseLMoveVal    : dom.phaseRMoveVal;
   const badgeEl    = isLeft ? dom.stickLVerdict    : dom.stickRVerdict;
 
-  // 0. Velocity & Wiper Dropout Tracker
+  // 0. Velocity, Erratic Jumps, Uncontrolled Extreme Snaps & Wiper Dropout Tracker
   let vel = 0;
   let dt = 16;
   if (m.prevRaw && m.prevRaw.time > 0) {
     vel = Math.hypot(x - m.prevRaw.x, y - m.prevRaw.y);
     dt = Math.max(1, now - m.prevRaw.time);
 
-    // Fixed Potentiometer Wiper Dropout Detection (runs on ALL frames, never gated by dist >= 0.45):
-    // Catches instantaneous collapse from outer rim (>=0.55) to near-center (<0.18) followed by bounce-back
     if (dt < 45) {
+      // Potentiometer wiper dropout: sudden collapse from rim to center and bounce-back
       if (m.prevRaw.dist >= 0.55 && dist < 0.18) {
         m.lastDropTime = now;
       } else if (m.lastDropTime && (now - m.lastDropTime) < 150 && dist >= 0.50) {
         m.moveDropouts++;
         m.lastDropTime = 0;
       }
-      // Erratic single-frame coordinate jump (potentiometer glitch spike)
-      if (vel > 0.58 && dt < 30) {
+
+      // Uncontrolled snap straight to extreme outer rail (>= 0.96)
+      if (dt < 35 && m.prevRaw.dist < 0.45 && dist >= 0.96 && vel >= DRIFT_CONFIG.EXTREME_SNAP_STEP) {
+        m.extremeSnaps = (m.extremeSnaps || 0) + 1;
+      }
+
+      // Erratic single-frame coordinate jump or instant >120° direction reversal during movement
+      let dirReversal = false;
+      if (dt < 30 && m.prevRaw.dist >= 0.45 && dist >= 0.45) {
+        const dot = (x * m.prevRaw.x + y * m.prevRaw.y) / (dist * m.prevRaw.dist);
+        if (dot < -0.5) dirReversal = true; // >120 deg snap reversal in one frame
+      }
+      if ((dt < 35 && vel >= DRIFT_CONFIG.ERRATIC_JUMP_STEP) || dirReversal) {
         m.moveGlitches++;
+      }
+
+      // Immediately flag erratic/uncontrolled movement if repair threshold reached
+      if (
+        m.moveVerdict !== 'FAIL' &&
+        (m.moveDropouts >= DRIFT_CONFIG.REPAIR_MIN_DROPOUTS ||
+         m.moveGlitches >= DRIFT_CONFIG.REPAIR_MIN_GLITCHES ||
+         m.extremeSnaps >= DRIFT_CONFIG.REPAIR_MIN_EXTREMES)
+      ) {
+        m.moveVerdict = 'FAIL';
+        updateStickDriftPill(stick, m);
+        evaluateStickOverall(stick);
       }
     }
   }
   m.prevRaw = { x, y, dist, time: now };
 
-  // Track stationary frames (enables catching severe static drift > 0.18 with zero blind spot!)
+  // Track active user motion so resting sampler waits for settle delay after stick release
+  if (dist >= 0.32 || vel >= DRIFT_CONFIG.REST_MAX_VELOCITY) {
+    m.lastMotionTime = now;
+  }
+
+  // Track stationary frames (enables catching severe static drift anywhere below 0.90!)
   if (vel < 0.015 && dist < 0.90) {
     m.stationaryFrames = (m.stationaryFrames || 0) + 1;
   } else if (vel >= 0.025) {
     m.stationaryFrames = 0;
   }
 
-  // 1. Multi-Mode Silent Resting Drift & 2D RMS Jitter Monitoring
-  // Captures samples whenever stick is near center (<= 0.25) OR stationary at ANY off-center drift (< 0.90)
-  if (dist <= 0.25 || m.stationaryFrames >= 30) {
+  // 1. Settled Silent Resting Drift & 2D RMS Jitter Monitoring
+  const settledAfterMove = !m.lastMotionTime || (now - m.lastMotionTime >= DRIFT_CONFIG.REST_SETTLE_DELAY_MS);
+  const canSampleRest = (settledAfterMove && vel <= DRIFT_CONFIG.REST_MAX_VELOCITY && dist < 0.90) || m.stationaryFrames >= 25;
+
+  if (canSampleRest) {
     if (!m.silentRestSamples) m.silentRestSamples = [];
     m.silentRestSamples.push({ x, y, dist, time: now });
     if (m.silentRestSamples.length > 180) {
       m.silentRestSamples.shift();
     }
 
-    if (m.silentRestSamples.length >= 25) {
+    if (m.silentRestSamples.length >= DRIFT_CONFIG.MIN_REST_SAMPLES) {
       const n = m.silentRestSamples.length;
       const sortedDists = m.silentRestSamples.map(pt => pt.dist).sort((a, b) => a - b);
-      const p90Idx = Math.floor(n * 0.90);
-      const sustainedDist = sortedDists[p90Idx];
+      const p75Idx = Math.min(n - 1, Math.floor(n * 0.75));
+      const sustainedDist = sortedDists[p75Idx];
 
-      // True 2D RMS Jitter + Peak-to-Peak Span (catches symmetric oscillation across 0!)
+      // True 2D RMS Jitter + Peak-to-Peak Span (catches symmetric oscillation across 0)
       let sumX = 0, sumY = 0;
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
       for (let i = 0; i < n; i++) {
@@ -1873,18 +1984,22 @@ function updateStickPhaseStateMachine(stick, x, y, dist, angle, now) {
       m.peakToPeak = parseFloat(peakToPeak.toFixed(4));
 
       const prevRestVerdict = m.restVerdict;
-      // Commercial second-hand tolerances:
-      // Minor wear (e.g. 0.01-0.06) = PASS; moderate drift/jitter = REVIEW; clear drift or phantom oscillation = FAIL
-      if (sustainedDist > BENCHMARKS.STICK.DRIFT_FAIL || peakToPeak >= 0.095 || jitter2D >= 0.038) {
+      // Second-hand playable thresholds from DRIFT_CONFIG:
+      // - FAIL ("Necesita reparación"): obvious resting drift > VALID_DEADZONE or unstable phantom oscillation
+      // - PASS ("Perfecto"): tight center <= PERFECT_DEADZONE and very clean stability
+      // - REVIEW ("Válido (drift leve)"): playable mild drift <= VALID_DEADZONE
+      if (sustainedDist > DRIFT_CONFIG.VALID_DEADZONE || peakToPeak >= DRIFT_CONFIG.REPAIR_PEAK_TO_PEAK || jitter2D > DRIFT_CONFIG.VALID_JITTER_MAX) {
         m.restVerdict = 'FAIL';
-      } else if (sustainedDist > BENCHMARKS.STICK.DRIFT_PASS || peakToPeak >= 0.055 || jitter2D > BENCHMARKS.STICK.JITTER_PASS) {
-        m.restVerdict = 'REVIEW';
-      } else {
+      } else if (sustainedDist <= DRIFT_CONFIG.PERFECT_DEADZONE && jitter2D <= DRIFT_CONFIG.PERFECT_JITTER_MAX && peakToPeak < DRIFT_CONFIG.PERFECT_PEAK_TO_PEAK) {
         m.restVerdict = 'PASS';
+      } else {
+        m.restVerdict = 'REVIEW';
       }
 
       m.tests.center = m.restVerdict;
-      m.tests.noise  = (jitter2D <= BENCHMARKS.STICK.JITTER_PASS && peakToPeak < 0.055) ? 'PASS' : (jitter2D >= 0.038 || peakToPeak >= 0.095 ? 'FAIL' : 'REVIEW');
+      m.tests.noise  = (jitter2D <= DRIFT_CONFIG.PERFECT_JITTER_MAX && peakToPeak < DRIFT_CONFIG.PERFECT_PEAK_TO_PEAK)
+        ? 'PASS'
+        : ((jitter2D > DRIFT_CONFIG.VALID_JITTER_MAX || peakToPeak >= DRIFT_CONFIG.REPAIR_PEAK_TO_PEAK) ? 'FAIL' : 'REVIEW');
 
       // Update silent telemetry for Technical Details drawer and Print report
       if (isLeft) {
@@ -1897,7 +2012,6 @@ function updateStickPhaseStateMachine(stick, x, y, dist, angle, now) {
 
       updateStickDriftPill(stick, m);
 
-      // Immediately surface clear drift even before stick rotation is started
       if (prevRestVerdict !== m.restVerdict) {
         evaluateStickOverall(stick);
       }
@@ -2013,6 +2127,8 @@ function resetStickDiagnostics(stick) {
   m.lastActiveMoveTime = 0;
   m.moveGlitches = 0;
   m.moveDropouts = 0;
+  m.extremeSnaps = 0;
+  m.lastMotionTime = 0;
   m.moveVerdict = null;
   m.coverage = 0;
   m.greenCount = 0;
@@ -2055,27 +2171,30 @@ function evaluateStickOverall(stick) {
   const resultVal  = isLeft ? dom.phaseLResultVal  : dom.phaseRResultVal;
 
   if (!m.completed) {
-    // Immediate Drift Alert: if clear resting drift or phantom oscillation is detected,
-    // surface it immediately even before the technician rotates the stick!
-    if (m.restVerdict === 'FAIL') {
+    // Immediate Live 3-Level Feedback:
+    // Surface clear resting drift OR uncontrolled movement faults immediately ("Necesita reparación"),
+    // and show live resting level ("Perfecto" / "Válido (drift leve)") when untouched at rest.
+    if (m.restVerdict === 'FAIL' || m.moveVerdict === 'FAIL') {
       m.verdict = 'FAIL';
+      const label = getStickVerdictLabel('FAIL');
       if (badgeEl) {
         badgeEl.className = 'stick-verdict-badge badge-fail';
-        badgeEl.textContent = t('verdictFail');
+        badgeEl.textContent = label;
       }
       if (resultItem) resultItem.className = 'stick-phase-item phase-fail';
-      if (resultVal)  resultVal.textContent = t('verdictFail');
+      if (resultVal)  resultVal.textContent = label;
       updateOverallVerdict();
       return;
     }
-    if (m.restVerdict === 'REVIEW' && m.phase === 'IDLE') {
-      m.verdict = 'REVIEW';
+    if (m.phase === 'IDLE' && (m.restVerdict === 'PASS' || m.restVerdict === 'REVIEW')) {
+      m.verdict = m.restVerdict;
+      const label = getStickVerdictLabel(m.restVerdict);
       if (badgeEl) {
-        badgeEl.className = 'stick-verdict-badge badge-review';
-        badgeEl.textContent = t('verdictReview');
+        badgeEl.className = m.restVerdict === 'PASS' ? 'stick-verdict-badge badge-pass' : 'stick-verdict-badge badge-review';
+        badgeEl.textContent = label;
       }
-      if (resultItem) resultItem.className = 'stick-phase-item phase-review';
-      if (resultVal)  resultVal.textContent = t('verdictReview');
+      if (resultItem) resultItem.className = `stick-phase-item phase-${m.restVerdict.toLowerCase()}`;
+      if (resultVal)  resultVal.textContent = label;
       updateOverallVerdict();
       return;
     }
@@ -2111,26 +2230,26 @@ function evaluateStickOverall(stick) {
     m.verdict = 'PASS';
   }
 
+  const label = getStickVerdictLabel(m.verdict);
   if (resultItem) {
     resultItem.className = `stick-phase-item phase-${m.verdict.toLowerCase()}`;
   }
   if (resultVal) {
-    resultVal.textContent = (m.verdict === 'PASS') ? t('verdictPass') : (m.verdict === 'REVIEW' ? t('verdictReview') : t('verdictFail'));
+    resultVal.textContent = label;
   }
 
   if (badgeEl) {
     if (m.verdict === 'PASS') {
       badgeEl.className = 'stick-verdict-badge badge-pass';
-      badgeEl.textContent = t('verdictPass');
     } else if (m.verdict === 'REVIEW') {
       badgeEl.className = 'stick-verdict-badge badge-review';
-      badgeEl.textContent = t('verdictReview');
     } else {
       badgeEl.className = 'stick-verdict-badge badge-fail';
-      badgeEl.textContent = t('verdictFail');
     }
+    badgeEl.textContent = label;
   }
 
+  updateStickDriftPill(stick, m);
   updateWorkflowProgress();
   updateOverallVerdict();
 }
@@ -2499,14 +2618,14 @@ function drawLargeStick(canvas, rawX, rawY, isLeft, history = []) {
     });
     ctx.setLineDash([]);
 
-    // Ring labels
+    // Ring labels (dynamically reflect DRIFT_CONFIG thresholds)
     ctx.font = '600 9px ui-monospace, SFMono-Regular, monospace';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = 'rgba(48, 209, 88, 0.75)';
-    ctx.fillText('0.08', cx + BENCHMARKS.STICK.DRIFT_PASS * zoomScale * r + 3, cy - 8);
+    ctx.fillText(DRIFT_CONFIG.PERFECT_DEADZONE.toFixed(2), cx + BENCHMARKS.STICK.DRIFT_PASS * zoomScale * r + 3, cy - 8);
     ctx.fillStyle = 'rgba(255, 69, 58, 0.85)';
-    ctx.fillText('0.14', cx + BENCHMARKS.STICK.DRIFT_FAIL * zoomScale * r + 3, cy - 8);
+    ctx.fillText(DRIFT_CONFIG.VALID_DEADZONE.toFixed(2), cx + BENCHMARKS.STICK.DRIFT_FAIL * zoomScale * r + 3, cy - 8);
 
     // Crosshair
     ctx.beginPath();
@@ -3274,14 +3393,16 @@ function calculateAuthoritativeOverallVerdict() {
     return 'FAIL';
   }
 
-  // Check Review
-  if (sl.verdict === 'REVIEW' || sr.verdict === 'REVIEW' || tL.verdict === 'REVIEW' || tR.verdict === 'REVIEW') {
+  // Only triggers trigger REVIEW; sticks at 'REVIEW' represent "Válido (drift leve)" (playable for second-hand sale)
+  if (tL.verdict === 'REVIEW' || tR.verdict === 'REVIEW') {
     return 'REVIEW';
   }
 
-  // Check all PASS
+  // Check all PASS (both Perfecto and Válido sticks are commercially playable PASS)
   const triggersPassed = (tL.verdict === 'PASS' || tL.samples < 2) && (tR.verdict === 'PASS' || tR.samples < 2);
-  if (btnVerdict === 'PASS' && triggersPassed && sl.verdict === 'PASS' && sr.verdict === 'PASS') {
+  const stickLPlayable = (sl.verdict === 'PASS' || sl.verdict === 'REVIEW');
+  const stickRPlayable = (sr.verdict === 'PASS' || sr.verdict === 'REVIEW');
+  if (btnVerdict === 'PASS' && triggersPassed && stickLPlayable && stickRPlayable) {
     return 'PASS';
   }
 
@@ -3559,6 +3680,12 @@ function populatePrintReport(record) {
     if (v === 'FAIL') return t('stickBad');
     return '—';
   };
+  const formatStickPrintVerdict = (v) => {
+    if (v === 'PASS') return `✓ ${t('stickPerfect')}`;
+    if (v === 'REVIEW') return `✓ ${t('stickValid')}`;
+    if (v === 'FAIL') return `✕ ${t('stickRepair')}`;
+    return '—';
+  };
   const getBadgeClass = (v) => {
     if (v === 'PASS') return 'print-badge badge-pass';
     if (v === 'REVIEW') return 'print-badge badge-review';
@@ -3586,7 +3713,7 @@ function populatePrintReport(record) {
     dom.printSlSnap.textContent = slSnap !== null && slSnap !== undefined ? `${slSnap}ms (${sl.returnOffset ? sl.returnOffset.toFixed(3) : 'OK'})` : '—';
   }
   if (dom.printSlVerdict) {
-    dom.printSlVerdict.textContent = formatVerdict(sl.verdict);
+    dom.printSlVerdict.textContent = formatStickPrintVerdict(sl.verdict);
     dom.printSlVerdict.className = getBadgeClass(sl.verdict);
   }
 
@@ -3610,7 +3737,7 @@ function populatePrintReport(record) {
     dom.printSrSnap.textContent = srSnap !== null && srSnap !== undefined ? `${srSnap}ms (${sr.returnOffset ? sr.returnOffset.toFixed(3) : 'OK'})` : '—';
   }
   if (dom.printSrVerdict) {
-    dom.printSrVerdict.textContent = formatVerdict(sr.verdict);
+    dom.printSrVerdict.textContent = formatStickPrintVerdict(sr.verdict);
     dom.printSrVerdict.className = getBadgeClass(sr.verdict);
   }
 
